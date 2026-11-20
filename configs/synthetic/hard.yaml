@@ -1,0 +1,20 @@
+# Hard preset: frequent state changes, heavily overlapping states, 25% noise,
+# and nearly identical interval/action profiles across states.
+extends: ../base.yaml
+
+synthetic:
+  preset: hard
+  n_sequences: 10000
+  seq_len_min: 50
+  seq_len_max: 200
+  catalog_size: 20000
+  n_states: 6
+  popularity_alpha: 1.5
+  distinguishability: 0.25
+  noise: 0.25
+  p_stay: 0.82
+  action_separation: 0.25
+  tau_means: [1200, 1500, 1800, 2100, 2400, 2700]
+  noise_tau_mean: 1800
+  output_dir: data/synthetic/hard
+  seed: null

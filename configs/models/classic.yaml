@@ -1,0 +1,33 @@
+# Shared stage-4 search budget and grids for the classical models.
+# The same `max_trials` value must be used for every family so that the
+# comparison is fair. Hyperparameters are selected on validation only.
+extends: ../base.yaml
+
+models:
+  search:
+    max_trials: 30
+    metric: ndcg@10
+    maximize: true
+    seed: 42
+  popularity:
+    variants: [mostpop, decaypop]
+    decaypop:
+      half_life_seconds: [86400, 604800, 2592000]
+  knn:
+    variants: [itemknn, sessionknn]
+    itemknn:
+      k_neighbors: [20, 50, 100, 200]
+      shrinkage: [0.0, 1.0, 10.0]
+      max_pair_distance: [20, 50, null]
+    sessionknn:
+      k_neighbors: [20, 50, 100, 200]
+      session_window: [10, 20, 50]
+      position_decay: [0.5, 0.8, 1.0]
+  markov:
+    alpha: [0.01, 0.1, 1.0, 10.0]
+    fallback: [popularity, uniform]
+  hmm:
+    n_states: [3, 4, 5, 6, 7, 8]
+    n_iter: [50]
+    transition_alpha: [0.1, 1.0]
+    emission_alpha: [0.1]

@@ -1,0 +1,19 @@
+# Normal preset: moderate persistence, partial overlap between states, 10% noise.
+extends: ../base.yaml
+
+synthetic:
+  preset: normal
+  n_sequences: 10000
+  seq_len_min: 50
+  seq_len_max: 200
+  catalog_size: 5000
+  n_states: 5
+  popularity_alpha: 1.3
+  distinguishability: 0.6
+  noise: 0.1
+  p_stay: 0.93
+  action_separation: 0.6
+  tau_means: [600, 1800, 3600, 10800, 43200]
+  noise_tau_mean: 3600
+  output_dir: data/synthetic/normal
+  seed: null

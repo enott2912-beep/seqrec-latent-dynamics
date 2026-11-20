@@ -1,1 +1,1 @@
-"""models package (implemented in a later stage)."""
+"""Recommendation models: classical baselines and neural sequence models."""

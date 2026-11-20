@@ -9,19 +9,25 @@ from contextlib import suppress
 import numpy as np
 
 
-def set_seed(seed: int, *, deterministic_torch: bool = True) -> int:
+def set_seed(
+    seed: int,
+    *,
+    deterministic_torch: bool = True,
+    check_hash_seed: bool = True,
+) -> int:
     """Seed every RNG used by the project and return the seed.
 
     ``PYTHONHASHSEED`` must be set before the interpreter starts; this
-    function sets it for child processes and warns via a raised error only if
-    an incompatible value was supplied explicitly.
+    function sets it for child processes. With ``check_hash_seed=True`` a
+    conflicting pre-existing value raises; training loops pass ``False`` so
+    multiple seeds can run in one process.
     """
 
     if seed < 0:
         raise ValueError("seed must be non-negative")
 
     existing = os.environ.get("PYTHONHASHSEED")
-    if existing is not None and existing not in {str(seed), "random"}:
+    if check_hash_seed and existing is not None and existing not in {str(seed), "random"}:
         raise RuntimeError(
             "PYTHONHASHSEED is already set to a different value "
             f"({existing!r}); restart the process with PYTHONHASHSEED={seed}"

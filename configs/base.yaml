@@ -49,6 +49,34 @@ dataset:
   # "last" is the default evaluation protocol; "all" is useful for diagnostics.
   eval_targets: last
 
+synthetic:
+  # Defaults shared by the easy/normal/hard presets. Presets override these
+  # values; every generated dataset stores the effective parameters in JSON.
+  preset: custom
+  n_sequences: 10000
+  seq_len_min: 50
+  seq_len_max: 200
+  catalog_size: 1000
+  n_states: 4
+  popularity_alpha: 1.2
+  # 1 -> state rows of B are disjoint; 0 -> all rows equal global popularity.
+  distinguishability: 0.8
+  # Fraction of events sampled independently of the hidden state.
+  noise: 0.05
+  # Scalar or per-state persistence; state durations are geometric with
+  # mean 1 / (1 - p_stay).
+  p_stay: 0.9
+  action_types: [view, click, purchase]
+  # 1 -> each state has a preferred action; 0 -> action ignores the state.
+  action_separation: 0.7
+  tau_means: [600, 1800, 7200, 21600]
+  noise_tau_mean: 3600
+  initial_state_probs: null
+  start_timestamp: 1700000000
+  start_spread_seconds: 2592000
+  output_dir: null
+  seed: null
+
 results:
   # Number of hex characters of the config hash in run IDs.
   hash_length: 8

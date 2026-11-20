@@ -1,1 +1,1 @@
-"""training package (implemented in a later stage)."""
+"""Training utilities: budgeted search and the deterministic neural loop."""

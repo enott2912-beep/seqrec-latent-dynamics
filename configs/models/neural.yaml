@@ -1,0 +1,45 @@
+# Shared stage-5 budget for GRU4Rec and SASRec. Both models use the same
+# epochs, optimizer settings and search budget; only architecture/loss grids
+# differ. Hyperparameters are selected on validation only.
+extends: ../base.yaml
+
+models:
+  neural:
+    training:
+      epochs: 30
+      batch_size: 128
+      lr: 0.001
+      weight_decay: 0.00001
+      grad_clip: 1.0
+      patience: 5
+      min_delta: 0.0001
+      seed: 42
+      device: auto
+      num_workers: 0
+      checkpoint_dir: results/checkpoints
+      checkpoint_name: neural.pt
+      log_path: results/tables/neural_training.csv
+      restore_best: true
+      validation_fraction: 0.1
+    search:
+      max_trials: 30
+      metric: ndcg@10
+      maximize: true
+      seed: 42
+    gru4rec:
+      embedding_dim: [64, 128]
+      hidden_dim: [128, 256]
+      n_layers: [1, 2]
+      dropout: [0.1, 0.2]
+      loss: [ce, bpr, topk]
+      n_negatives: [100]
+      temperature: [1.0]
+    sasrec:
+      hidden_dim: [64, 128]
+      n_layers: [2, 4]
+      n_heads: [2, 4]
+      dropout: [0.1, 0.2]
+      max_seq_len: [50, 200]
+      loss: [ce, bpr, topk]
+      n_negatives: [100]
+      temperature: [1.0]

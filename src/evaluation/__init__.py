@@ -1,1 +1,1 @@
-"""evaluation package (implemented in a later stage)."""
+"""Evaluation metrics for ranking, diagnostics, states, changepoints and efficiency."""

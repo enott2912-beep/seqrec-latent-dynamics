@@ -2,6 +2,7 @@ PYTHON ?= python3
 VENV ?= myvenv
 BIN := $(VENV)/bin
 CONFIG ?= configs/base.yaml
+SYNTH_CONFIG ?= configs/synthetic/easy.yaml
 SEED ?= 42
 
 .PHONY: setup lint format test smoke synth exp-% clean
@@ -29,9 +30,9 @@ test:
 smoke:
 	$(BIN)/python -m experiments.e0_smoke --config $(CONFIG) --seed $(SEED)
 
-# Implemented in stage 2; the target name is fixed by the plan.
+# Synthetic dataset: `make synth` (easy), `make synth SYNTH_CONFIG=configs/synthetic/hard.yaml`.
 synth:
-	$(BIN)/python -m src.synthetic.generator --config $(CONFIG) --seed $(SEED)
+	$(BIN)/python -m src.synthetic.generator --config $(SYNTH_CONFIG) --seed $(SEED)
 
 # Any experiment module can be launched as `make exp-e1_grid`.
 exp-%:
