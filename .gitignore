@@ -1,0 +1,33 @@
+# Environments
+myvenv/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Data: raw and processed artifacts are never committed
+data/raw/*
+data/processed/*
+data/synthetic/*
+!data/**/.gitkeep
+
+# Run artifacts
+results/runs/*
+results/tables/*
+results/figures/*
+results/checkpoints/*
+!results/**/.gitkeep
+
+# Local configs and secrets
+.env
+*.local.yaml

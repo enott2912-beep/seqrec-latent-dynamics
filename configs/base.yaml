@@ -1,0 +1,56 @@
+# Single source of truth for the evaluation protocol and data pipeline.
+# Experiment/model configs override these values; the merged config is hashed
+# into every run record (see src/common/results.py).
+project:
+  name: seqrec-latent-dynamics
+  seed: 42
+
+paths:
+  data: data
+  raw: data/raw
+  processed: data/processed
+  synthetic: data/synthetic
+  results: results
+  runs: results/runs
+  tables: results/tables
+  figures: results/figures
+  checkpoints: results/checkpoints
+
+logging:
+  level: INFO
+
+data:
+  # Unix UTC seconds by contract; adapters are responsible for conversion.
+  timestamp_unit: s
+  # TZ order: deduplicate -> filter rare users/items -> limit length -> reindex.
+  dedup_keys: [user_id, item_id, action_type, timestamp]
+  min_user_events: 5
+  min_item_events: 5
+  max_seq_len: 200
+  filter_max_iterations: 100
+  # Vocabulary is built on train only.
+  min_item_count: 1
+  drop_oov: true
+  drop_unknown_users: true
+
+split:
+  # Timestamps are inclusive bounds. For real datasets set explicit values and
+  # a one-day gap (86400 s); synthetic data uses a zero gap by default.
+  t_train_end: null
+  t_val_end: null
+  gap_seconds: 0
+
+sessionization:
+  gap_seconds: 1800
+
+dataset:
+  max_history_len: 50
+  min_history_len: 1
+  # "last" is the default evaluation protocol; "all" is useful for diagnostics.
+  eval_targets: last
+
+results:
+  # Number of hex characters of the config hash in run IDs.
+  hash_length: 8
+  # Append one CSV row per metric, in addition to the per-run JSON file.
+  write_csv: true
