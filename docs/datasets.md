@@ -77,3 +77,25 @@ for file in detail.tar.gz targets.tar.gz; do
 done
 python -m src.data.loaders.mbd
 ```
+
+## FAR-Trans
+
+- **Источник** — [University of Glasgow, DOI 10.5525/gla.researchdata.1658](https://researchdata.gla.ac.uk/1658/), [схема поставщика](https://researchdata.gla.ac.uk/1658/2/README.txt). CC BY 4.0, требуется атрибуция.
+- **Схема проверена** — в `transactions.csv` поля `customerID,ISIN,transactionID,transactionType,timestamp,totalValue,units,channel,marketID`. В `close_prices.csv` — `ISIN,timestamp,closePrice`. В `asset_information.csv` — `ISIN,assetName,assetShortName,assetCategory,assetSubCategory,marketID,sector,industry,timestamp`. Метки в формате даты, время внутри дня неизвестно. В стоимости сделки и цене закрытия единица — евро.
+- **Размеры проверены** — 388 048 сделок, из них 228 913 покупок и 159 135 продаж, 29 090 клиентов и 320 торгуемых ISIN. Период с 2018-01-02 по 2022-11-30. В таблице закрытия 703 303 строки без дублей пары ISIN–день и без неположительных цен. В справочнике активов 836 строк. Последняя доступная цена и снимок категории берутся строго до дня сделки, а пропуски остаются пропусками.
+
+```bash
+mkdir -p data/raw/far_trans
+curl -fL 'https://researchdata.gla.ac.uk/1658/1/FAR-Trans.zip' -o data/raw/far_trans/FAR-Trans.zip
+python -m src.data.loaders.far_trans
+```
+
+## Coveo SIGIR eCom 2021
+
+- **Источник и условия** — [официальный репозиторий](https://github.com/coveooss/SIGIR-ecom-data-challenge). Публичный релиз для исследовательских и образовательных задач доступен по условиям Coveo. Локальные файлы, размеры и схема не проверены.
+- Откройте ссылку Download из официального README, заполните форму, прочитайте и примите условия, скачайте архив и поместите его в `data/raw/coveo/`. Заглушка `python -m src.data.loaders.coveo` указывает на этот паспорт.
+
+## Santander Product Recommendation
+
+- **Источник и условия** — [раздел Data конкурса Kaggle](https://www.kaggle.com/competitions/santander-product-recommendation/data), [правила конкурса](https://www.kaggle.com/competitions/santander-product-recommendation/rules). На данные распространяются условия конкурса. Локальные файлы, размеры и схема не проверены.
+- Войдите в Kaggle, прочитайте и примите правила конкурса, скачайте файлы из раздела Data и поместите их в `data/raw/santander/`. Заглушка `python -m src.data.loaders.santander` указывает на этот паспорт.

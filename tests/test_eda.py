@@ -1,11 +1,18 @@
-import duckdb
 import pytest
-from src.eda.metrics import entropy, gini, install_ordered_view, session_lengths
+from src.eda.metrics import (
+    category_statistics,
+    entropy,
+    gini,
+    install_ordered_view,
+    popularity_statistics,
+    session_lengths,
+)
 from src.eda.protocol import temporal_audit
 
 
 @pytest.fixture
 def database():
+    duckdb = pytest.importorskip("duckdb")
     with duckdb.connect() as db:
         db.execute("""
             CREATE TABLE current_events AS
@@ -66,3 +73,22 @@ def test_subsecond_timestamp_preserves_exact_session_threshold(database):
     """)
     install_ordered_view(database)
     assert session_lengths(database, thresholds=(5,))["5"]["sessions"] == 2
+
+
+
+def test_window_entropy_and_popularity_use_the_same_definitions_as_scalar_metrics(database):
+    database.execute("DELETE FROM current_events")
+    database.execute("""
+        INSERT INTO current_events
+        SELECT 'a', CASE WHEN i % 2 = 0 THEN '1' ELSE '2' END,
+               i, 'click', CASE WHEN i % 2 = 0 THEN 'x' ELSE 'y' END
+        FROM range(21) AS source(i)
+    """)
+    install_ordered_view(database)
+    dynamics, drift = category_statistics(database, "0")
+    popularity, _ = popularity_statistics(database)
+    assert not drift
+    assert dynamics["entropy_windows"] == 2
+    assert dynamics["mean_entropy_bits"] == entropy(["x", "y"] * 10)
+    assert dynamics["change_share"] == 1
+    assert popularity["gini"] == pytest.approx(gini([10, 11]))
