@@ -1,11 +1,11 @@
-def split_boundaries(db) -> tuple[int, int] | None:
+def split_boundaries(db) -> tuple[float, float] | None:
     cuts = db.execute("SELECT quantile_disc(timestamp, [0.8, 0.9]) FROM current_events").fetchone()[
         0
     ]
     return tuple(cuts) if cuts else None
 
 
-def temporal_audit(db, boundaries: tuple[int, int] | None, gap_seconds: int = 86400) -> dict:
+def temporal_audit(db, boundaries: tuple[float, float] | None, gap_seconds: int = 86400) -> dict:
     if boundaries is None:
         return {"status": "не проверено", "reason": "Выборка пуста."}
     train_end, val_end = boundaries

@@ -53,3 +53,16 @@ def test_entropy():
     assert entropy(["a"]) == 0
     assert entropy(["a", "b", "b", "a"]) == 1
     assert entropy(["a", "b", "c", "d"]) == 2
+
+
+def test_subsecond_timestamp_preserves_exact_session_threshold(database):
+    database.execute("DELETE FROM current_events")
+    database.execute("ALTER TABLE current_events ALTER timestamp TYPE DOUBLE")
+    database.execute("""
+        INSERT INTO current_events VALUES
+        ('a', '1', 1661200010.123, 'click', NULL),
+        ('a', '2', 1661200310.123, 'click', NULL),
+        ('a', '3', 1661200610.124, 'click', NULL)
+    """)
+    install_ordered_view(database)
+    assert session_lengths(database, thresholds=(5,))["5"]["sessions"] == 2

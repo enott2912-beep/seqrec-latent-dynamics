@@ -15,3 +15,18 @@ mkdir -p data/raw/yambda
 curl -fL 'https://huggingface.co/datasets/yandex/yambda/resolve/main/flat/50m/multi_event.parquet' -o data/raw/yambda/multi_event.parquet
 curl -fL 'https://huggingface.co/datasets/yandex/yambda/resolve/c92027b/artist_item_mapping.parquet' -o data/raw/yambda/artist_item_mapping.parquet
 ```
+
+## OTTO
+
+- **Источник** — [официальный релиз и спецификация](https://github.com/otto-de/recsys-dataset), [архив Kaggle, DOI 10.34740/KAGGLE/DSV/4991874](https://www.kaggle.com/datasets/otto/recsys-dataset). CC BY 4.0 для данных.
+- **Опубликованный размер** — train 12 899 779 сессий, 1 855 603 элемента, 216 716 096 событий. Test 1 671 803 сессии, 1 019 357 элементов, 13 851 293 события. Поставщик обрезал сессии, пересекавшие свою границу train/test.
+- **Проверено по первым распакованным блокам обоих файлов** — JSONL, целочисленный `session`, список `events`, целочисленные `aid` и `ts`, строковый `type`. `ts` — Unix в миллисекундах. Идентификатора пользователя и товарных категорий в схеме нет. В архиве `otto-recsys-train.jsonl` (11 307 535 945 байт в распакованном виде) и `otto-recsys-test.jsonl` (750 426 722 байта). На объединении проверены 230 567 389 событий, 14 571 582 сессии и 1 855 603 элемента. Архив — 2 127 848 819 байт, SHA-256 `d2ff7ce4b709ab6bff96adda843e42c4d094ae17d510e84822e4a9d31bbca888`. Смену типа действия можно использовать как косвенный сигнал.
+- **Анализ** — глобальная симуляция на объединении двух частей. Первоначальная часть сохраняется в `source_split`; срез и разбиение EDA имеют собственные границы.
+
+```bash
+mkdir -p data/raw/otto
+curl -fL 'https://www.kaggle.com/api/v1/datasets/download/otto/recsys-dataset' -o data/raw/otto/recsys-dataset.zip
+python -m src.data.loaders.otto
+```
+
+Если прямой запрос недоступен, войдите на страницу набора Kaggle, скачайте архив кнопкой Download и положите его по указанному пути.

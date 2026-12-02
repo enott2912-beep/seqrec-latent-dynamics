@@ -18,6 +18,8 @@ from src.eda.metrics import (
 )
 from src.eda.protocol import split_boundaries, temporal_audit
 
+UTC_TIME = "make_timestamp(round(timestamp * 1000000)::BIGINT)"
+
 UNVERIFIED = "не проверено"
 SUITABLE = "подходит"
 LIMITED = "ограниченно"
@@ -36,6 +38,7 @@ class DatasetEDA:
         user_level: bool = True,
         calendar: bool = True,
         period_sql: str | None = None,
+        use_milliseconds: bool = False,
     ):
         if sample_users is not None and (type(sample_users) is not int or sample_users < 1):
             raise ValueError("SAMPLE_USERS должен быть положительным целым числом или None.")
@@ -45,7 +48,7 @@ class DatasetEDA:
         self.db = connect()
         self.calendar = calendar
         self.period_sql = period_sql or (
-            "date_diff('month', DATE '1970-01-01', to_timestamp(timestamp))"
+            f"date_diff('month', DATE '1970-01-01', {UTC_TIME})"
             if calendar
             else "floor(timestamp / 2592000)::BIGINT"
         )
@@ -69,9 +72,10 @@ class DatasetEDA:
             return
         self.summary.update(json.loads(manifest.read_text(encoding="utf-8")))
         actor = "user_id" if user_level else "session_id"
+        columns = "* REPLACE (timestamp_ms / 1000.0 AS timestamp)" if use_milliseconds else "*"
         self.db.execute(f"""
             CREATE TEMP VIEW source AS
-            SELECT *, {actor} AS actor FROM {parquet(self.path)}
+            SELECT {columns}, {actor} AS actor FROM {parquet(self.path)}
         """)
         self.summary["source_size"] = base_source_counts(self.db, user_level)
         limit = "" if sample_users is None else f"LIMIT {sample_users}"
@@ -123,6 +127,14 @@ class DatasetEDA:
             if minute_sessions
             else {"status": "не применимо", "reason": "Точность времени грубее минутных порогов."}
         )
+        if minute_sessions and base["events"]:
+            self.plot(
+                [(int(minutes), values["sessions"]) for minutes, values in sessions.items()],
+                name,
+                "session_sensitivity",
+                "Порог паузы, мин.",
+                "Сессии, шт.",
+            )
         if not fixed_boundaries or not self.variants:
             self.boundaries = split_boundaries(self.db)
         self.variants[name] = {
@@ -165,7 +177,7 @@ class DatasetEDA:
         ):
             counts = dict(
                 self.db.execute(f"""
-                SELECT {expression}(to_timestamp(timestamp)), count(*) FROM current_events
+                SELECT {expression}({UTC_TIME}), count(*) FROM current_events
                 GROUP BY 1
             """).fetchall()
             )

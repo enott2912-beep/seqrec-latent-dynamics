@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import platform
 import subprocess
 import sys
@@ -15,6 +16,10 @@ if __name__ == "__main__":
     dataset = sys.argv[2]
     output = RESULTS / dataset
     output.mkdir(parents=True, exist_ok=True)
+    environment = dict(os.environ)
+    environment["PATH"] = (
+        str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", os.defpath)
+    )
     started = time.monotonic()
     subprocess.run(
         [
@@ -30,6 +35,7 @@ if __name__ == "__main__":
             str(notebook),
         ],
         cwd=ROOT,
+        env=environment,
         timeout=900,
         check=True,
     )

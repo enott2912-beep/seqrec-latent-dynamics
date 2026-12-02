@@ -30,7 +30,7 @@ def entropy(labels: Iterable[str]) -> float | None:
 
 
 def session_break(pause_seconds: int) -> str:
-    return f"previous_timestamp IS NULL OR timestamp - previous_timestamp > {pause_seconds}"
+    return f"previous_timestamp IS NULL OR delta_seconds > {pause_seconds}"
 
 
 def session_lengths(db, thresholds=PAUSES) -> dict:
@@ -55,17 +55,22 @@ def session_lengths(db, thresholds=PAUSES) -> dict:
 
 
 def install_ordered_view(db) -> None:
-    db.execute("""
+    columns = {column[0] for column in db.execute("DESCRIBE current_events").fetchall()}
+    order = "source_order" if "source_order" in columns else "action_type, item_id, category"
+    db.execute(f"""
         CREATE OR REPLACE TEMP TABLE ordered AS
         WITH numbered AS (
             SELECT *, row_number() OVER (
-                PARTITION BY actor ORDER BY timestamp, action_type, item_id, category
+                PARTITION BY actor ORDER BY timestamp, {order}
             ) AS sequence FROM current_events
         )
-        SELECT *, lag(timestamp) OVER history AS previous_timestamp,
-               lag(category) OVER history AS previous_category
-        FROM numbered
-        WINDOW history AS (PARTITION BY actor ORDER BY sequence)
+        , lagged AS (
+            SELECT *, lag(timestamp) OVER history AS previous_timestamp,
+                   lag(category) OVER history AS previous_category
+            FROM numbered
+            WINDOW history AS (PARTITION BY actor ORDER BY sequence)
+        )
+        SELECT *, round(timestamp - previous_timestamp, 3) AS delta_seconds FROM lagged
     """)
 
 
@@ -149,14 +154,13 @@ def popularity_statistics(db) -> tuple[dict, list]:
 
 def interval_statistics(db) -> tuple[dict, list]:
     pairs, zeros, quantiles = db.execute(f"""
-        SELECT count(*), count_if(delta = 0),
-               quantile_cont(delta, {QUANTILE_SQL})
-        FROM (SELECT timestamp - previous_timestamp AS delta FROM ordered)
-        WHERE delta IS NOT NULL
+        SELECT count(*), count_if(delta_seconds = 0),
+               quantile_cont(delta_seconds, {QUANTILE_SQL})
+        FROM ordered WHERE delta_seconds IS NOT NULL
     """).fetchone()
     histogram = db.execute("""
-        SELECT floor(log2(timestamp - previous_timestamp))::INTEGER AS bucket, count(*)
-        FROM ordered WHERE timestamp > previous_timestamp GROUP BY 1 ORDER BY 1
+        SELECT floor(log2(delta_seconds))::INTEGER AS bucket, count(*)
+        FROM ordered WHERE delta_seconds > 0 GROUP BY 1 ORDER BY 1
     """).fetchall()
     return {
         "pairs": pairs,
