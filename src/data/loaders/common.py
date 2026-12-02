@@ -58,3 +58,18 @@ def save_events(db: duckdb.DuckDBPyConnection, dataset: str, query: str, sources
     db.execute(f"COPY ({query}) TO {sql_string(pending)} (FORMAT PARQUET, COMPRESSION ZSTD)")
     pending.replace(folder / "events.parquet")
     write_json(folder / "manifest.json", {"sources": [file_info(path) for path in sources]})
+
+
+def extract_zip_files(archive: Path, members: tuple[str, ...]) -> None:
+    import shutil
+    from zipfile import ZipFile
+
+    with ZipFile(archive) as source:
+        for member in members:
+            path = archive.parent / Path(member).name
+            if path.is_file() and path.stat().st_size == source.getinfo(member).file_size:
+                continue
+            pending = path.with_suffix(".tmp")
+            with source.open(member) as compressed, pending.open("wb") as target:
+                shutil.copyfileobj(compressed, target, 1024 * 1024)
+            pending.replace(path)

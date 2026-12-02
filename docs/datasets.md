@@ -48,3 +48,17 @@ for core in 5core 0core; do
 done
 python -m src.data.loaders.amazon2023
 ```
+
+## RetailRocket
+
+- **Источник** — [публикация RetailRocket на Kaggle](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset), [метаданные Kaggle API](https://www.kaggle.com/api/v1/datasets/list?search=retailrocket%2Fecommerce-dataset). CC BY-NC-SA 4.0, с атрибуцией, некоммерческим использованием и сохранением лицензии при распространении производных материалов.
+- **Схема проверена** — `events.csv`: `timestamp`, `visitorid`, `event`, `itemid`, `transactionid`. DuckDB читает идентификаторы и время как BIGINT, `event` как VARCHAR. Время Unix в миллисекундах, `transactionid` необязателен. Виды событий: `view`, `addtocart`, `transaction`. В двух файлах свойств: `timestamp,itemid,property,value`; в дереве: `categoryid,parentid`.
+- **Размеры проверены** — 2 756 101 событие, 1 407 580 ID посетителей, 235 061 товар. В двух частях свойств 20 275 902 строки, из них 788 214 записей `categoryid` с целочисленным значением. Категория присоединяется по последней доступной метке времени. Устойчивость ID посетителя между браузерами и устройствами не проверена.
+
+```bash
+mkdir -p data/raw/retailrocket
+curl -fL 'https://www.kaggle.com/api/v1/datasets/download/retailrocket/ecommerce-dataset' -o data/raw/retailrocket/ecommerce-dataset.zip
+python -m src.data.loaders.retailrocket
+```
+
+Если прямой запрос недоступен, войдите на страницу набора Kaggle, скачайте архив кнопкой Download и положите его по указанному пути.

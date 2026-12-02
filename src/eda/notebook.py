@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from IPython.display import display
 
 from src.data.loaders.common import PROCESSED, RESULTS, connect, parquet, sql_string, write_json
 from src.eda.metrics import (
@@ -54,6 +55,7 @@ class DatasetEDA:
             else "floor(timestamp / 2592000)::BIGINT"
         )
         self.variants = {}
+        self.figures = {}
         self.summary = {
             "schema_version": 1,
             "dataset": dataset,
@@ -104,6 +106,11 @@ class DatasetEDA:
         if not self.ready:
             return self.summary["reason"]
         return {name_: section[name] for name_, section in self.variants.items()}
+
+    def show_section(self, name: str) -> None:
+        display(self.section(name))
+        for figure in self.figures.get(name, []):
+            display(figure)
 
     def analyze(
         self,
@@ -171,8 +178,13 @@ class DatasetEDA:
             axis.set_yscale("log")
         axis.set(xlabel=xlabel, ylabel=ylabel, title=variant)
         fig.tight_layout()
-        fig.savefig(self.output / f"{variant}_{key}.png", dpi=130)
         plt.close(fig)
+        section = {
+            "history": "history",
+            "popularity": "popularity",
+            "drift": "dynamics",
+        }.get(key, "time")
+        self.figures.setdefault(section, []).append(fig)
 
     def plot_log_buckets(self, rows, variant, key, xlabel, ylabel):
         self.plot(

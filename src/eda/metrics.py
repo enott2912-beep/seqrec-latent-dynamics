@@ -105,6 +105,7 @@ def history_statistics(db, cohort_size: int) -> tuple[dict, list]:
                {", ".join(f"count_if(length >= {threshold})" for threshold in LENGTHS)}
         FROM lengths
     """).fetchone()
+    active_quantiles = quantiles
     active = db.execute("SELECT count(DISTINCT actor) FROM current_events").fetchone()[0]
     if cohort_size > active:
         quantiles = db.execute(
@@ -125,6 +126,7 @@ def history_statistics(db, cohort_size: int) -> tuple[dict, list]:
         "cohort_size": cohort_size,
         "without_events": cohort_size - active,
         "quantiles": quantiles,
+        "active_quantiles": active_quantiles,
         "at_least": {
             str(length): (count or 0) / cohort_size if cohort_size else None
             for length, count in zip(LENGTHS, counts, strict=True)
