@@ -39,6 +39,7 @@ class DatasetEDA:
         calendar: bool = True,
         period_sql: str | None = None,
         use_milliseconds: bool = False,
+        stratify_by_category: bool = False,
     ):
         if sample_users is not None and (type(sample_users) is not int or sample_users < 1):
             raise ValueError("SAMPLE_USERS должен быть положительным целым числом или None.")
@@ -79,16 +80,25 @@ class DatasetEDA:
         """)
         self.summary["source_size"] = base_source_counts(self.db, user_level)
         limit = "" if sample_users is None else f"LIMIT {sample_users}"
+        rank = f"md5(actor || ':' || {sql_string(str(seed))}), actor"
+        if stratify_by_category and sample_users is not None:
+            self.db.execute(f"""
+                CREATE TEMP TABLE cohort AS
+                SELECT actor, category FROM (SELECT DISTINCT actor, category FROM source)
+                QUALIFY row_number() OVER (PARTITION BY category ORDER BY {rank}) <= {sample_users}
+            """)
+            join_keys = "actor, category"
+        else:
+            self.db.execute(f"""
+                CREATE TEMP TABLE cohort AS
+                SELECT DISTINCT actor FROM source WHERE actor IS NOT NULL ORDER BY {rank} {limit}
+            """)
+            join_keys = "actor"
         self.db.execute(f"""
-            CREATE TEMP TABLE cohort AS
-            SELECT DISTINCT actor FROM source WHERE actor IS NOT NULL
-            ORDER BY md5(actor || ':' || {sql_string(str(seed))}), actor {limit}
-        """)
-        self.db.execute("""
             CREATE TEMP TABLE sample AS
-            SELECT source.* FROM source SEMI JOIN cohort USING (actor)
+            SELECT source.* FROM source SEMI JOIN cohort USING ({join_keys})
         """)
-        self.cohort_size = self.db.execute("SELECT count(*) FROM cohort").fetchone()[0]
+        self.cohort_size = self.db.execute("SELECT count(DISTINCT actor) FROM cohort").fetchone()[0]
 
     def section(self, name: str):
         if not self.ready:

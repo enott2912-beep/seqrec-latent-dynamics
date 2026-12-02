@@ -30,3 +30,21 @@ python -m src.data.loaders.otto
 ```
 
 Если прямой запрос недоступен, войдите на страницу набора Kaggle, скачайте архив кнопкой Download и положите его по указанному пути.
+
+## Amazon Reviews 2023
+
+- **Источник** — McAuley Lab, [карточка](https://amazon-reviews-2023.github.io/), [Pure IDs 5-core](https://amazon-reviews-2023.github.io/data_processing/5core.html), [Pure IDs 0-core](https://amazon-reviews-2023.github.io/data_processing/0core.html). Используются файлы до разбиения. Для этого релиза явная лицензия в просмотренной документации не найдена. Условия дальнейшего использования и распространения не проверены.
+- **Схема проверена** — в CSV 0-core и 5-core заголовок `user_id,parent_asin,rating,timestamp`. Для 5-core DuckDB подтвердил `VARCHAR,VARCHAR,DOUBLE,BIGINT` в указанном порядке. Время публикации отзыва в миллисекундах Unix. Время покупки или потребления недоступно. Название раздела каталога берётся из имени файла. Более узкие категории товара в этих файлах отсутствуют.
+- **Размеры 5-core проверены** — All_Beauty 2 535 отзывов, 253 автора, 356 товаров. Arts_Crafts_and_Sewing 1 786 437, 197 286, 89 958. Beauty_and_Personal_Care 6 624 441, 729 576, 207 649.
+- **Протокол** — на 0-core каждой категории вычисляются общие для двух вариантов глобальные границы. Когорта из опубликованного 5-core использует будущие строки при определении принадлежности. Сравнение с 5-core, построенным только на train, показывает размер этого эффекта. EDA сохраняет контрольные суммы всех входов.
+
+```bash
+for core in 5core 0core; do
+  mkdir -p "data/raw/amazon2023/$core"
+  for category in All_Beauty Arts_Crafts_and_Sewing Beauty_and_Personal_Care; do
+    curl -fL "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/$core/rating_only/$category.csv.gz" \
+      -o "data/raw/amazon2023/$core/$category.csv.gz"
+  done
+done
+python -m src.data.loaders.amazon2023
+```
