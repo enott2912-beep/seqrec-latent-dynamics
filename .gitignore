@@ -29,5 +29,10 @@ results/checkpoints/*
 !results/**/.gitkeep
 
 # Local configs and secrets
+/AGENTS.md
 .env
 *.local.yaml
+
+# Local EDA runs
+results/eda/
+.ipynb_checkpoints/
