@@ -62,3 +62,18 @@ python -m src.data.loaders.retailrocket
 ```
 
 Если прямой запрос недоступен, войдите на страницу набора Kaggle, скачайте архив кнопкой Download и положите его по указанному пути.
+
+## MBD-mini
+
+- **Источник** — [ai-lab/MBD-mini](https://huggingface.co/datasets/ai-lab/MBD-mini), уменьшенный выпуск [MBD](https://huggingface.co/datasets/ai-lab/MBD). CC BY 4.0, требуется атрибуция. Используются `detail.tar.gz` и `targets.tar.gz`.
+- **Транзакции проверены** — Parquet в `detail/trx/fold=*/`. `client_id` VARCHAR, `event_time` TIMESTAMP с микросекундами, `amount` FLOAT, тип, подтип, валюта и коды сторон операции INTEGER. Время в файле без часового пояса, интерпретация часового пояса не проверена. Строк 38 764 930, клиентов 98 721, 55 типов, 60 подтипов и 685 пар тип–подтип. Нет отдельного идентификатора SKU или банковского продукта в транзакционной части. Составной ID используется как токен класса операции.
+- **Месячные цели проверены** — Parquet в `targets/fold=*/` с `client_id`, `mon`, четырьмя `target_1`–`target_4`, `trans_count`, `diff_trans_date` и разделом `fold`. В таблице 1 202 688 уникальных пар клиент–месяц, 100 224 клиента и 12 отчётных месяцев с февраля 2022 по январь 2023. В 12 854 строках хотя бы одна цель положительна, в 647 положительны несколько. Названия продуктов и точный смысл каждого кода не проверены. Цели относятся к будущему месяцу по описанию задачи поставщика.
+- **Другие модальности** — архив `detail` также содержит эмбеддинги диалогов и геоактивность по geohash. EDA использует транзакции и месячные цели.
+
+```bash
+mkdir -p data/raw/mbd
+for file in detail.tar.gz targets.tar.gz; do
+  curl -fL "https://huggingface.co/datasets/ai-lab/MBD-mini/resolve/main/$file" -o "data/raw/mbd/$file"
+done
+python -m src.data.loaders.mbd
+```

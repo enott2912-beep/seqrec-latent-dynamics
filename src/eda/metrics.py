@@ -57,6 +57,11 @@ def session_lengths(db, thresholds=PAUSES) -> dict:
 def install_ordered_view(db) -> None:
     columns = {column[0] for column in db.execute("DESCRIBE current_events").fetchall()}
     order = "source_order" if "source_order" in columns else "action_type, item_id, category"
+    delta = "round(timestamp - lag(timestamp) OVER history, 3)"
+    if "timestamp_us" in columns:
+        delta = "(timestamp_us - lag(timestamp_us) OVER history) / 1000000.0"
+    elif "timestamp_ms" in columns:
+        delta = "(timestamp_ms - lag(timestamp_ms) OVER history) / 1000.0"
     db.execute(f"""
         CREATE OR REPLACE TEMP TABLE ordered AS
         WITH numbered AS (
@@ -66,11 +71,12 @@ def install_ordered_view(db) -> None:
         )
         , lagged AS (
             SELECT *, lag(timestamp) OVER history AS previous_timestamp,
-                   lag(category) OVER history AS previous_category
+                   lag(category) OVER history AS previous_category,
+                   {delta} AS delta_seconds
             FROM numbered
             WINDOW history AS (PARTITION BY actor ORDER BY sequence)
         )
-        SELECT *, round(timestamp - previous_timestamp, 3) AS delta_seconds FROM lagged
+        SELECT * FROM lagged
     """)
 
 

@@ -40,6 +40,9 @@ class DatasetEDA:
         calendar: bool = True,
         period_sql: str | None = None,
         use_milliseconds: bool = False,
+        use_microseconds: bool = False,
+        clock_label: str = "UTC",
+        hour_activity: bool = True,
         stratify_by_category: bool = False,
     ):
         if sample_users is not None and (type(sample_users) is not int or sample_users < 1):
@@ -49,6 +52,8 @@ class DatasetEDA:
         self.output.mkdir(parents=True, exist_ok=True)
         self.db = connect()
         self.calendar = calendar
+        self.clock_label = clock_label
+        self.hour_activity = hour_activity
         self.period_sql = period_sql or (
             f"date_diff('month', DATE '1970-01-01', {UTC_TIME})"
             if calendar
@@ -75,7 +80,11 @@ class DatasetEDA:
             return
         self.summary.update(json.loads(manifest.read_text(encoding="utf-8")))
         actor = "user_id" if user_level else "session_id"
-        columns = "* REPLACE (timestamp_ms / 1000.0 AS timestamp)" if use_milliseconds else "*"
+        columns = "*"
+        if use_microseconds:
+            columns = "* REPLACE (timestamp_us / 1000000.0 AS timestamp)"
+        elif use_milliseconds:
+            columns = "* REPLACE (timestamp_ms / 1000.0 AS timestamp)"
         self.db.execute(f"""
             CREATE TEMP VIEW source AS
             SELECT {columns}, {actor} AS actor FROM {parquet(self.path)}
@@ -194,9 +203,17 @@ class DatasetEDA:
     def calendar_activity(self, name: str) -> dict:
         activity = {}
         for key, expression, bins, label in (
-            ("hour", "hour", range(24), "Час суток, UTC"),
-            ("weekday", "isodow", range(1, 8), "День недели (1 — понедельник), UTC"),
+            ("hour", "hour", range(24), f"Час суток, {self.clock_label}"),
+            (
+                "weekday",
+                "isodow",
+                range(1, 8),
+                f"День недели (1 — понедельник), {self.clock_label}",
+            ),
         ):
+            if key == "hour" and not self.hour_activity:
+                activity[key] = {"status": "не применимо"}
+                continue
             counts = dict(
                 self.db.execute(f"""
                 SELECT {expression}({UTC_TIME}), count(*) FROM current_events
