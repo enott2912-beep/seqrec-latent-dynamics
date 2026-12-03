@@ -1,0 +1,81 @@
+extends: ../base.yaml
+
+experiment:
+  name: e1_synthetic
+  presets: [easy, normal, hard]
+  seeds: [42]
+  models: [mostpop, decaypop, itemknn, sessionknn, markov, hmm, gru4rec, sasrec]
+  split:
+    train_quantile: 0.6
+    val_quantile: 0.8
+    gap_seconds: 0
+  ranking:
+    ks: [10, 100]
+    repeat_policy: allow
+    eval_batch_size: 512
+  classic:
+    mostpop:
+      smoothing: 1.0
+    decaypop:
+      half_life_seconds: 604800.0
+      half_life_events: 100.0
+      smoothing: 1.0
+    itemknn:
+      k_neighbors: 100
+      shrinkage: 0.0
+      max_pair_distance: 20
+      fallback_weight: 0.0
+      smoothing: 1.0
+    sessionknn:
+      k_neighbors: 100
+      shrinkage: 0.0
+      max_pair_distance: 20
+      fallback_weight: 0.0
+      smoothing: 1.0
+      session_window: 20
+      position_decay: 0.8
+    markov:
+      alpha: 0.1
+      smoothing: 1.0
+      fallback: popularity
+    hmm:
+      n_states_by_preset:
+        easy: 4
+        normal: 5
+        hard: 6
+      n_iter: 20
+      tol: 0.0001
+      transition_alpha: 0.1
+      emission_alpha: 0.1
+      n_restarts: 1
+      init_distinguishability: 0.9
+  neural:
+    training:
+      epochs: 30
+      batch_size: 128
+      lr: 0.001
+      weight_decay: 0.00001
+      grad_clip: 1.0
+      patience: 5
+      min_delta: 0.0001
+      num_workers: 0
+      restore_best: true
+      validation_fraction: 0.1
+    gru4rec:
+      embedding_dim: 64
+      hidden_dim: 128
+      n_layers: 1
+      dropout: 0.1
+      loss: ce
+      n_negatives: 100
+      temperature: 1.0
+      max_seq_len: 50
+    sasrec:
+      hidden_dim: 64
+      n_layers: 2
+      n_heads: 2
+      dropout: 0.1
+      loss: ce
+      n_negatives: 100
+      temperature: 1.0
+      max_seq_len: 50

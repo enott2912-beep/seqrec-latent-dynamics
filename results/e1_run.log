@@ -1,0 +1,118 @@
+2026-11-21 17:09:27 | INFO    | seqrec.experiments.e1_synthetic | E1 scope: presets=['easy', 'normal', 'hard'] models=['mostpop', 'decaypop', 'itemknn', 'sessionknn', 'markov', 'hmm', 'gru4rec', 'sasrec'] seeds=[42]
+2026-11-21 17:09:33 | INFO    | seqrec.data.preprocess | Preprocessed events: 1242429 -> 1242429 (duplicates=0, filter=1242429, length=1242429), users=10000, items=1000, iterations=1
+2026-11-21 17:09:38 | INFO    | seqrec.data.splits | GTS assigned: train=745457, gap=0, val=248486, test=248486 (train_end=1702362647, gap=0s, val_end=1703140815)
+2026-11-21 17:09:39 | INFO    | seqrec.data.preprocess | OOV user_id: 111030/1242429 (8.937%), dropped=111030
+2026-11-21 17:09:45 | INFO    | seqrec.data.dataset | Built 3173 next-item examples (target=['test'], history=['gap', 'train', 'val'], L=50, targets=last)
+2026-11-21 17:09:45 | INFO    | seqrec.experiments.e1_synthetic | Prepared easy seed=42: train=745457 val=186785 test_examples=3173 items=1000
+2026-11-21 17:09:45 | INFO    | seqrec.experiments.e1_synthetic | Training mostpop on easy seed=42 (1000 items)
+2026-11-21 17:09:48 | INFO    | seqrec.results | Run synthetic__mostpop__easy__s42__1c73d4c7 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__mostpop__easy__s42__1c73d4c7.json (metrics=11, commit=93847827, config_hash=1c73d4c7)
+2026-11-21 17:09:48 | INFO    | seqrec.experiments.e1_synthetic | easy mostpop seed=42: recall@10=0.3092 ndcg@10=0.1679 mrr=0.1411 (1.9s)
+2026-11-21 17:09:48 | INFO    | seqrec.experiments.e1_synthetic | Training decaypop on easy seed=42 (1000 items)
+2026-11-21 17:09:51 | INFO    | seqrec.results | Run synthetic__decaypop__easy__s42__af0e4b28 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__decaypop__easy__s42__af0e4b28.json (metrics=11, commit=93847827, config_hash=af0e4b28)
+2026-11-21 17:09:51 | INFO    | seqrec.experiments.e1_synthetic | easy decaypop seed=42: recall@10=0.3092 ndcg@10=0.1679 mrr=0.1402 (2.2s)
+2026-11-21 17:09:51 | INFO    | seqrec.experiments.e1_synthetic | Training itemknn on easy seed=42 (1000 items)
+2026-11-21 17:10:06 | INFO    | seqrec.results | Run synthetic__itemknn__easy__s42__886a4d09 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__itemknn__easy__s42__886a4d09.json (metrics=11, commit=93847827, config_hash=886a4d09)
+2026-11-21 17:10:06 | INFO    | seqrec.experiments.e1_synthetic | easy itemknn seed=42: recall@10=0.1882 ndcg@10=0.1238 mrr=0.1198 (13.9s)
+2026-11-21 17:10:06 | INFO    | seqrec.experiments.e1_synthetic | Training sessionknn on easy seed=42 (1000 items)
+2026-11-21 17:10:21 | INFO    | seqrec.results | Run synthetic__sessionknn__easy__s42__91ecda59 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__sessionknn__easy__s42__91ecda59.json (metrics=11, commit=93847827, config_hash=91ecda59)
+2026-11-21 17:10:21 | INFO    | seqrec.experiments.e1_synthetic | easy sessionknn seed=42: recall@10=0.2354 ndcg@10=0.1343 mrr=0.1181 (14.3s)
+2026-11-21 17:10:21 | INFO    | seqrec.experiments.e1_synthetic | Training markov on easy seed=42 (1000 items)
+2026-11-21 17:10:25 | INFO    | seqrec.results | Run synthetic__markov__easy__s42__b0eef949 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__markov__easy__s42__b0eef949.json (metrics=11, commit=93847827, config_hash=b0eef949)
+2026-11-21 17:10:25 | INFO    | seqrec.experiments.e1_synthetic | easy markov seed=42: recall@10=0.2572 ndcg@10=0.1524 mrr=0.1327 (2.8s)
+2026-11-21 17:10:25 | INFO    | seqrec.experiments.e1_synthetic | Training hmm on easy seed=42 (1000 items)
+2026-11-21 17:17:19 | INFO    | seqrec.results | Run synthetic__hmm__easy__s42__704d40c5 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__hmm__easy__s42__704d40c5.json (metrics=11, commit=93847827, config_hash=704d40c5)
+2026-11-21 17:17:19 | INFO    | seqrec.experiments.e1_synthetic | easy hmm seed=42: recall@10=0.2669 ndcg@10=0.1562 mrr=0.1324 (413.4s)
+2026-11-21 17:17:20 | INFO    | seqrec.experiments.e1_synthetic | Training gru4rec on easy seed=42 (1000 items)
+2026-11-21 17:35:11 | INFO    | seqrec.results | Run synthetic__gru4rec__easy__s42__825246a1 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__gru4rec__easy__s42__825246a1.json (metrics=11, commit=93847827, config_hash=825246a1)
+2026-11-21 17:35:11 | INFO    | seqrec.experiments.e1_synthetic | easy gru4rec seed=42: recall@10=0.2676 ndcg@10=0.1583 mrr=0.1356 (1070.1s)
+2026-11-21 17:35:11 | INFO    | seqrec.experiments.e1_synthetic | Training sasrec on easy seed=42 (1000 items)
+2026-11-21 17:55:01 | INFO    | seqrec.results | Run synthetic__sasrec__easy__s42__d3000ea2 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__sasrec__easy__s42__d3000ea2.json (metrics=11, commit=93847827, config_hash=d3000ea2)
+2026-11-21 17:55:01 | INFO    | seqrec.experiments.e1_synthetic | easy sasrec seed=42: recall@10=0.2654 ndcg@10=0.1562 mrr=0.1343 (1188.8s)
+2026-11-21 17:55:01 | INFO    | seqrec.experiments.e1_synthetic | Generating synthetic dataset normal seed=42
+2026-11-21 17:55:23 | INFO    | seqrec.synthetic | Generated 10000 sequences / 1248230 events (Ks=5, N=5000, noise=0.100, B tv=0.600)
+2026-11-21 17:55:29 | INFO    | seqrec.synthetic | Wrote synthetic dataset to C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\data\synthetic\normal (1248230 events, 1248230 rows of ground truth)
+2026-11-21 17:55:35 | INFO    | seqrec.data.preprocess | Preprocessed events: 1248230 -> 1248038 (duplicates=0, filter=1248038, length=1248038), users=10000, items=4947, iterations=2
+2026-11-21 17:55:40 | INFO    | seqrec.data.splits | GTS assigned: train=748823, gap=0, val=249607, test=249608 (train_end=1702306016, gap=0s, val_end=1702907779)
+2026-11-21 17:55:41 | INFO    | seqrec.data.preprocess | OOV item_id: 55/1248038 (0.004%), dropped=55
+2026-11-21 17:55:42 | INFO    | seqrec.data.preprocess | OOV user_id: 134744/1247983 (10.797%), dropped=134744
+2026-11-21 17:55:48 | INFO    | seqrec.data.dataset | Built 3090 next-item examples (target=['test'], history=['gap', 'train', 'val'], L=50, targets=last)
+2026-11-21 17:55:48 | INFO    | seqrec.experiments.e1_synthetic | Prepared normal seed=42: train=748823 val=189140 test_examples=3090 items=4939
+2026-11-21 17:55:48 | INFO    | seqrec.experiments.e1_synthetic | Training mostpop on normal seed=42 (4939 items)
+2026-11-21 17:55:51 | INFO    | seqrec.results | Run synthetic__mostpop__normal__s42__e5241c59 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__mostpop__normal__s42__e5241c59.json (metrics=11, commit=93847827, config_hash=e5241c59)
+2026-11-21 17:55:51 | INFO    | seqrec.experiments.e1_synthetic | normal mostpop seed=42: recall@10=0.4408 ndcg@10=0.2763 mrr=0.2389 (2.0s)
+2026-11-21 17:55:51 | INFO    | seqrec.experiments.e1_synthetic | Training decaypop on normal seed=42 (4939 items)
+2026-11-21 17:55:55 | INFO    | seqrec.results | Run synthetic__decaypop__normal__s42__ed4596d8 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__decaypop__normal__s42__ed4596d8.json (metrics=11, commit=93847827, config_hash=ed4596d8)
+2026-11-21 17:55:55 | INFO    | seqrec.experiments.e1_synthetic | normal decaypop seed=42: recall@10=0.4408 ndcg@10=0.2760 mrr=0.2386 (3.5s)
+2026-11-21 17:55:55 | INFO    | seqrec.experiments.e1_synthetic | Training itemknn on normal seed=42 (4939 items)
+2026-11-21 17:56:11 | INFO    | seqrec.results | Run synthetic__itemknn__normal__s42__9f3717dc written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__itemknn__normal__s42__9f3717dc.json (metrics=11, commit=93847827, config_hash=9f3717dc)
+2026-11-21 17:56:11 | INFO    | seqrec.experiments.e1_synthetic | normal itemknn seed=42: recall@10=0.3320 ndcg@10=0.2062 mrr=0.1825 (14.3s)
+2026-11-21 17:56:11 | INFO    | seqrec.experiments.e1_synthetic | Training sessionknn on normal seed=42 (4939 items)
+2026-11-21 17:56:27 | INFO    | seqrec.results | Run synthetic__sessionknn__normal__s42__dae1a038 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__sessionknn__normal__s42__dae1a038.json (metrics=11, commit=93847827, config_hash=dae1a038)
+2026-11-21 17:56:27 | INFO    | seqrec.experiments.e1_synthetic | normal sessionknn seed=42: recall@10=0.4178 ndcg@10=0.2415 mrr=0.2015 (15.0s)
+2026-11-21 17:56:27 | INFO    | seqrec.experiments.e1_synthetic | Training markov on normal seed=42 (4939 items)
+2026-11-21 17:56:31 | INFO    | seqrec.results | Run synthetic__markov__normal__s42__3871cd69 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__markov__normal__s42__3871cd69.json (metrics=11, commit=93847827, config_hash=3871cd69)
+2026-11-21 17:56:31 | INFO    | seqrec.experiments.e1_synthetic | normal markov seed=42: recall@10=0.3919 ndcg@10=0.2370 mrr=0.2006 (3.2s)
+2026-11-21 17:56:31 | INFO    | seqrec.experiments.e1_synthetic | Training hmm on normal seed=42 (4939 items)
+2026-11-21 18:03:30 | INFO    | seqrec.results | Run synthetic__hmm__normal__s42__524dfb9e written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__hmm__normal__s42__524dfb9e.json (metrics=11, commit=93847827, config_hash=524dfb9e)
+2026-11-21 18:03:30 | INFO    | seqrec.experiments.e1_synthetic | normal hmm seed=42: recall@10=0.3744 ndcg@10=0.2180 mrr=0.1779 (418.3s)
+2026-11-21 18:03:30 | INFO    | seqrec.experiments.e1_synthetic | Training gru4rec on normal seed=42 (4939 items)
+2026-11-21 18:24:06 | INFO    | seqrec.results | Run synthetic__gru4rec__normal__s42__69f58017 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__gru4rec__normal__s42__69f58017.json (metrics=11, commit=93847827, config_hash=69f58017)
+2026-11-21 18:24:06 | INFO    | seqrec.experiments.e1_synthetic | normal gru4rec seed=42: recall@10=0.3773 ndcg@10=0.2450 mrr=0.2155 (1235.3s)
+2026-11-21 18:24:06 | INFO    | seqrec.experiments.e1_synthetic | Training sasrec on normal seed=42 (4939 items)
+2026-11-21 18:44:05 | INFO    | seqrec.results | Run synthetic__sasrec__normal__s42__60263b9d written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__sasrec__normal__s42__60263b9d.json (metrics=11, commit=93847827, config_hash=60263b9d)
+2026-11-21 18:44:05 | INFO    | seqrec.experiments.e1_synthetic | normal sasrec seed=42: recall@10=0.3790 ndcg@10=0.2304 mrr=0.1948 (1197.6s)
+2026-11-21 18:44:05 | INFO    | seqrec.experiments.e1_synthetic | Generating synthetic dataset hard seed=42
+2026-11-21 18:44:26 | INFO    | seqrec.synthetic | Generated 10000 sequences / 1250747 events (Ks=6, N=20000, noise=0.250, B tv=0.250)
+2026-11-21 18:44:32 | INFO    | seqrec.synthetic | Wrote synthetic dataset to C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\data\synthetic\hard (1250747 events, 1250747 rows of ground truth)
+2026-11-21 18:44:39 | INFO    | seqrec.data.preprocess | Preprocessed events: 1250747 -> 1234979 (duplicates=0, filter=1234979, length=1234979), users=10000, items=3460, iterations=2
+2026-11-21 18:44:44 | INFO    | seqrec.data.splits | GTS assigned: train=740987, gap=0, val=246996, test=246996 (train_end=1701681748, gap=0s, val_end=1702212701)
+2026-11-21 18:44:45 | INFO    | seqrec.data.preprocess | OOV item_id: 27/1234979 (0.002%), dropped=27
+2026-11-21 18:44:45 | INFO    | seqrec.data.preprocess | OOV user_id: 432770/1234952 (35.043%), dropped=432770
+2026-11-21 18:44:49 | INFO    | seqrec.data.dataset | Built 0 next-item examples (target=['test'], history=['gap', 'train', 'val'], L=50, targets=last)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py", line 657, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py", line 606, in main
+    dataset = prepare_dataset(config, preset, seed)
+  File "C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py", line 137, in prepare_dataset
+    raise RuntimeError(f"No evaluation examples for preset={preset} seed={seed}")
+RuntimeError: No evaluation examples for preset=hard seed=42
+2026-11-21 18:57:41 | INFO    | seqrec.experiments.e1_synthetic | E1 scope: presets=['hard'] models=['mostpop', 'decaypop', 'itemknn', 'sessionknn', 'markov', 'hmm', 'gru4rec', 'sasrec'] seeds=[42]
+2026-11-21 18:57:47 | INFO    | seqrec.data.preprocess | Preprocessed events: 1250747 -> 1234979 (duplicates=0, filter=1234979, length=1234979), users=10000, items=3460, iterations=2
+2026-11-21 18:57:52 | INFO    | seqrec.data.splits | GTS assigned: train=740987, gap=0, val=246996, test=246996 (train_end=1701681748, gap=0s, val_end=1702212701)
+2026-11-21 18:57:53 | INFO    | seqrec.data.preprocess | OOV item_id: 27/1234979 (0.002%), dropped=27
+2026-11-21 18:57:53 | INFO    | seqrec.data.preprocess | OOV user_id: 432770/1234952 (35.043%), dropped=432770
+2026-11-21 18:57:58 | INFO    | seqrec.data.dataset | Built 0 next-item examples (target=['test'], history=['gap', 'train', 'val'], L=50, targets=last)
+2026-11-21 18:57:58 | WARNING | seqrec.experiments.e1_synthetic | GTS produced no test examples for preset=hard; falling back to per-user split
+2026-11-21 18:58:02 | INFO    | seqrec.data.preprocess | OOV item_id: 12/1234979 (0.001%), dropped=12
+2026-11-21 18:58:09 | INFO    | seqrec.data.dataset | Built 10000 next-item examples (target=['test'], history=['gap', 'train', 'val'], L=50, targets=last)
+2026-11-21 18:58:10 | INFO    | seqrec.experiments.e1_synthetic | Prepared hard seed=42: train=864504 val=123490 test_examples=10000 items=3458
+2026-11-21 18:58:10 | INFO    | seqrec.experiments.e1_synthetic | Training mostpop on hard seed=42 (3458 items)
+2026-11-21 18:58:14 | INFO    | seqrec.results | Run synthetic__mostpop__hard__s42__634f331c written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__mostpop__hard__s42__634f331c.json (metrics=11, commit=93847827, config_hash=634f331c)
+2026-11-21 18:58:14 | INFO    | seqrec.experiments.e1_synthetic | hard mostpop seed=42: recall@10=0.6543 ndcg@10=0.4858 mrr=0.4436 (3.0s)
+2026-11-21 18:58:14 | INFO    | seqrec.experiments.e1_synthetic | Training decaypop on hard seed=42 (3458 items)
+2026-11-21 18:58:20 | INFO    | seqrec.results | Run synthetic__decaypop__hard__s42__3446a0ba written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__decaypop__hard__s42__3446a0ba.json (metrics=11, commit=93847827, config_hash=3446a0ba)
+2026-11-21 18:58:20 | INFO    | seqrec.experiments.e1_synthetic | hard decaypop seed=42: recall@10=0.6543 ndcg@10=0.4858 mrr=0.4435 (5.1s)
+2026-11-21 18:58:20 | INFO    | seqrec.experiments.e1_synthetic | Training itemknn on hard seed=42 (3458 items)
+2026-11-21 18:58:38 | INFO    | seqrec.results | Run synthetic__itemknn__hard__s42__19e2f781 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__itemknn__hard__s42__19e2f781.json (metrics=11, commit=93847827, config_hash=19e2f781)
+2026-11-21 18:58:38 | INFO    | seqrec.experiments.e1_synthetic | hard itemknn seed=42: recall@10=0.5152 ndcg@10=0.3741 mrr=0.3425 (16.3s)
+2026-11-21 18:58:38 | INFO    | seqrec.experiments.e1_synthetic | Training sessionknn on hard seed=42 (3458 items)
+2026-11-21 18:58:56 | INFO    | seqrec.results | Run synthetic__sessionknn__hard__s42__c37f6115 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__sessionknn__hard__s42__c37f6115.json (metrics=11, commit=93847827, config_hash=c37f6115)
+2026-11-21 18:58:56 | INFO    | seqrec.experiments.e1_synthetic | hard sessionknn seed=42: recall@10=0.6017 ndcg@10=0.3636 mrr=0.3031 (17.6s)
+2026-11-21 18:58:56 | INFO    | seqrec.experiments.e1_synthetic | Training markov on hard seed=42 (3458 items)
+2026-11-21 18:59:03 | INFO    | seqrec.results | Run synthetic__markov__hard__s42__6aeafd3f written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__markov__hard__s42__6aeafd3f.json (metrics=11, commit=93847827, config_hash=6aeafd3f)
+2026-11-21 18:59:03 | INFO    | seqrec.experiments.e1_synthetic | hard markov seed=42: recall@10=0.6506 ndcg@10=0.4832 mrr=0.4408 (6.0s)
+2026-11-21 18:59:03 | INFO    | seqrec.experiments.e1_synthetic | Training hmm on hard seed=42 (3458 items)
+2026-11-21 19:09:02 | INFO    | seqrec.results | Run synthetic__hmm__hard__s42__cca27302 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__hmm__hard__s42__cca27302.json (metrics=11, commit=93847827, config_hash=cca27302)
+2026-11-21 19:09:02 | INFO    | seqrec.experiments.e1_synthetic | hard hmm seed=42: recall@10=0.6523 ndcg@10=0.4846 mrr=0.4420 (597.9s)
+2026-11-21 19:09:03 | INFO    | seqrec.experiments.e1_synthetic | Training gru4rec on hard seed=42 (3458 items)
+2026-11-21 19:34:43 | INFO    | seqrec.results | Run synthetic__gru4rec__hard__s42__366566a6 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__gru4rec__hard__s42__366566a6.json (metrics=11, commit=93847827, config_hash=366566a6)
+2026-11-21 19:34:43 | INFO    | seqrec.experiments.e1_synthetic | hard gru4rec seed=42: recall@10=0.6493 ndcg@10=0.4831 mrr=0.4411 (1538.3s)
+2026-11-21 19:34:43 | INFO    | seqrec.experiments.e1_synthetic | Training sasrec on hard seed=42 (3458 items)
+2026-11-21 19:56:43 | INFO    | seqrec.results | Run synthetic__sasrec__hard__s42__ecd11404 written: C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\results\runs\synthetic__sasrec__hard__s42__ecd11404.json (metrics=11, commit=93847827, config_hash=ecd11404)
+2026-11-21 19:56:43 | INFO    | seqrec.experiments.e1_synthetic | hard sasrec seed=42: recall@10=0.6496 ndcg@10=0.4831 mrr=0.4411 (1319.5s)
+All 8 runs finished.
+{"run_id": "synthetic__sasrec__hard__s42__ecd11404", "preset": "hard", "model": "sasrec", "seed": 42, "split_protocol": "per_user_temporal_fallback", "n_users": 10000.0, "recall@10": 0.6496, "ndcg@10": 0.4830567331703545, "recall@100": 0.8877, "ndcg@100": 0.5335728906250868, "mrr": 0.4410675681777474, "top1_accuracy": 0.3294, "runtime_sec": 1319.4786573000001, "peak_mem_mb": 3363.22265625, "n_params": 549570, "json_path": "C:\\Users\\avmor\\Desktop\\ovi\\seqrec-latent-dynamics\\results\\runs\\synthetic__sasrec__hard__s42__ecd11404.json", "per_user_path": "C:\\Users\\avmor\\Desktop\\ovi\\seqrec-latent-dynamics\\results\\tables\\e1_per_user\\synthetic__sasrec__hard__s42__ecd11404.csv"}

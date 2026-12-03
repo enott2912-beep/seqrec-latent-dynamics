@@ -1,0 +1,325 @@
+{
+  "run_id": "synthetic__decaypop__easy__s42__af0e4b28",
+  "created_at": "2026-11-21T14:02:43+00:00",
+  "git_commit": "93847827e760217f80a5df727f43485e6be035f9",
+  "git_dirty": true,
+  "config_hash": "af0e4b2868285f44ce77a703ea0046e45865fa3a1692adc2f99742e50df0e489",
+  "dataset": "synthetic",
+  "preset": "easy",
+  "model": "decaypop",
+  "seed": 42,
+  "split": "test",
+  "runtime_sec": 1.880999299999985,
+  "peak_mem_mb": 1177.3515625,
+  "n_params": 1492914,
+  "metrics": {
+    "coverage@10": 0.01,
+    "coverage@100": 0.1,
+    "mean_rank": 267.35,
+    "median_rank": 112.0,
+    "mrr": 0.06416035246068655,
+    "n_users": 20.0,
+    "ndcg@10": 0.08804212775742815,
+    "ndcg@100": 0.14646856826052582,
+    "recall@10": 0.2,
+    "recall@100": 0.5,
+    "top1_accuracy": 0.0
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Windows-10-10.0.19041-SP0",
+    "numpy": "2.3.3",
+    "pandas": "2.3.3"
+  },
+  "config": {
+    "project": {
+      "name": "seqrec-latent-dynamics",
+      "seed": 42
+    },
+    "paths": {
+      "data": "data",
+      "raw": "data/raw",
+      "processed": "data/processed",
+      "synthetic": "data/synthetic",
+      "results": "results",
+      "runs": "results/runs",
+      "tables": "results/tables",
+      "figures": "results/figures",
+      "checkpoints": "results/checkpoints"
+    },
+    "logging": {
+      "level": "INFO"
+    },
+    "data": {
+      "timestamp_unit": "s",
+      "dedup_keys": [
+        "user_id",
+        "item_id",
+        "action_type",
+        "timestamp"
+      ],
+      "min_user_events": 5,
+      "min_item_events": 5,
+      "max_seq_len": 200,
+      "filter_max_iterations": 100,
+      "min_item_count": 1,
+      "drop_oov": true,
+      "drop_unknown_users": true
+    },
+    "split": {
+      "t_train_end": null,
+      "t_val_end": null,
+      "gap_seconds": 0
+    },
+    "sessionization": {
+      "gap_seconds": 1800
+    },
+    "dataset": {
+      "max_history_len": 50,
+      "min_history_len": 1,
+      "eval_targets": "last"
+    },
+    "synthetic": {
+      "preset": "custom",
+      "n_sequences": 10000,
+      "seq_len_min": 50,
+      "seq_len_max": 200,
+      "catalog_size": 1000,
+      "n_states": 4,
+      "popularity_alpha": 1.2,
+      "distinguishability": 0.8,
+      "noise": 0.05,
+      "p_stay": 0.9,
+      "action_types": [
+        "view",
+        "click",
+        "purchase"
+      ],
+      "action_separation": 0.7,
+      "tau_means": [
+        600,
+        1800,
+        7200,
+        21600
+      ],
+      "noise_tau_mean": 3600,
+      "initial_state_probs": null,
+      "start_timestamp": 1700000000,
+      "start_spread_seconds": 2592000,
+      "output_dir": null,
+      "seed": null
+    },
+    "results": {
+      "hash_length": 8,
+      "write_csv": true
+    },
+    "experiment": {
+      "name": "e1_synthetic",
+      "presets": [
+        "easy",
+        "normal",
+        "hard"
+      ],
+      "seeds": [
+        42
+      ],
+      "models": [
+        "mostpop",
+        "decaypop",
+        "itemknn",
+        "sessionknn",
+        "markov",
+        "hmm",
+        "gru4rec",
+        "sasrec"
+      ],
+      "split": {
+        "train_quantile": 0.6,
+        "val_quantile": 0.8,
+        "gap_seconds": 0
+      },
+      "ranking": {
+        "ks": [
+          10,
+          100
+        ],
+        "repeat_policy": "allow",
+        "eval_batch_size": 512
+      },
+      "classic": {
+        "mostpop": {
+          "smoothing": 1.0
+        },
+        "decaypop": {
+          "half_life_seconds": 604800.0,
+          "half_life_events": 100.0,
+          "smoothing": 1.0
+        },
+        "itemknn": {
+          "k_neighbors": 100,
+          "shrinkage": 0.0,
+          "max_pair_distance": 20,
+          "fallback_weight": 0.0,
+          "smoothing": 1.0
+        },
+        "sessionknn": {
+          "k_neighbors": 100,
+          "shrinkage": 0.0,
+          "max_pair_distance": 20,
+          "fallback_weight": 0.0,
+          "smoothing": 1.0,
+          "session_window": 20,
+          "position_decay": 0.8
+        },
+        "markov": {
+          "alpha": 0.1,
+          "smoothing": 1.0,
+          "fallback": "popularity"
+        },
+        "hmm": {
+          "n_states_by_preset": {
+            "easy": 4,
+            "normal": 5,
+            "hard": 6
+          },
+          "n_iter": 20,
+          "tol": 0.0001,
+          "transition_alpha": 0.1,
+          "emission_alpha": 0.1,
+          "n_restarts": 1,
+          "init_distinguishability": 0.9
+        }
+      },
+      "neural": {
+        "training": {
+          "epochs": 30,
+          "batch_size": 128,
+          "lr": 0.001,
+          "weight_decay": 1e-05,
+          "grad_clip": 1.0,
+          "patience": 5,
+          "min_delta": 0.0001,
+          "num_workers": 0,
+          "restore_best": true,
+          "validation_fraction": 0.1
+        },
+        "gru4rec": {
+          "embedding_dim": 64,
+          "hidden_dim": 128,
+          "n_layers": 1,
+          "dropout": 0.1,
+          "loss": "ce",
+          "n_negatives": 100,
+          "temperature": 1.0,
+          "max_seq_len": 50
+        },
+        "sasrec": {
+          "hidden_dim": 64,
+          "n_layers": 2,
+          "n_heads": 2,
+          "dropout": 0.1,
+          "loss": "ce",
+          "n_negatives": 100,
+          "temperature": 1.0,
+          "max_seq_len": 50
+        }
+      },
+      "run": {
+        "preset": "easy",
+        "seed": 42,
+        "model": "decaypop",
+        "model_params": {
+          "half_life_seconds": 604800.0,
+          "half_life_events": 100.0,
+          "smoothing": 1.0
+        }
+      }
+    }
+  },
+  "extra": {
+    "preprocess": {
+      "n_input": 1242429,
+      "n_duplicates_removed": 0,
+      "n_after_dedup": 1242429,
+      "n_after_filtering": 1242429,
+      "n_after_length_limit": 1242429,
+      "n_users": 10000,
+      "n_items": 1000,
+      "filter_iterations": 1,
+      "max_seq_len": 200
+    },
+    "split": {
+      "train": {
+        "split": "train",
+        "n_events": 745457,
+        "n_users": 9104,
+        "n_items": 1000,
+        "min_timestamp": 1700000112,
+        "max_timestamp": 1702362647
+      },
+      "gap": {
+        "split": "gap",
+        "n_events": 0,
+        "n_users": 0,
+        "n_items": 0,
+        "min_timestamp": null,
+        "max_timestamp": null
+      },
+      "val": {
+        "split": "val",
+        "n_events": 248486,
+        "n_users": 5918,
+        "n_items": 1000,
+        "min_timestamp": 1702362648,
+        "max_timestamp": 1703140813
+      },
+      "test": {
+        "split": "test",
+        "n_events": 248486,
+        "n_users": 3797,
+        "n_items": 1000,
+        "min_timestamp": 1703140818,
+        "max_timestamp": 1710645669
+      }
+    },
+    "oov": {
+      "item": {
+        "column": "item_id",
+        "total": 1242429,
+        "known": 1242429,
+        "dropped": 0,
+        "oov_ratio": 0.0
+      },
+      "user": {
+        "column": "user_id",
+        "total": 1242429,
+        "known": 1131399,
+        "dropped": 111030,
+        "oov_ratio": 0.08936526755251205
+      }
+    },
+    "boundaries": {
+      "t_train_end": 1702362647,
+      "t_val_end": 1703140815,
+      "gap_seconds": 0
+    },
+    "dataset": {
+      "n_train_events": 745457,
+      "n_val_events": 186785,
+      "n_test_examples": 3173,
+      "n_items": 1000,
+      "item_vocab_size": 1000,
+      "user_vocab_size": 9104
+    },
+    "model_params": {
+      "half_life_seconds": 604800.0,
+      "half_life_events": 100.0,
+      "smoothing": 1.0
+    },
+    "peak_cpu_mb": 1177.3515625,
+    "peak_gpu_mb": null,
+    "train_runtime_sec": 1.8765972999999576,
+    "eval_runtime_sec": 0.0044020000000273285,
+    "evaluated_examples": 20
+  }
+}

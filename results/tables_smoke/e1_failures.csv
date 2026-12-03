@@ -1,0 +1,177 @@
+preset,model,seed,error,traceback
+easy,mostpop,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 487, in run_one
+    model.fit(dataset.train, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 172, in fit
+    batch = to_sequence_batch(train, n_items=requested)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,decaypop,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 487, in run_one
+    model.fit(dataset.train, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 172, in fit
+    batch = to_sequence_batch(train, n_items=requested)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,markov,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 487, in run_one
+    model.fit(dataset.train, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 172, in fit
+    batch = to_sequence_batch(train, n_items=requested)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,hmm,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 487, in run_one
+    model.fit(dataset.train, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 172, in fit
+    batch = to_sequence_batch(train, n_items=requested)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,itemknn,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 487, in run_one
+    model.fit(dataset.train, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 172, in fit
+    batch = to_sequence_batch(train, n_items=requested)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,sessionknn,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 487, in run_one
+    model.fit(dataset.train, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 172, in fit
+    batch = to_sequence_batch(train, n_items=requested)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,gru4rec,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 485, in run_one
+    model.fit(dataset.train, val=val, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\nn_common.py"", line 421, in fit
+    train_batch = to_sequence_batch(train, n_items=n_items)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
+easy,sasrec,42,ModelError: Training events must contain 'item_idx',"Traceback (most recent call last):
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 616, in main
+    summary = run_one(
+        config,
+    ...<7 lines>...
+        resume=args.resume,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\experiments\e1_synthetic.py"", line 485, in run_one
+    model.fit(dataset.train, val=val, n_items=dataset.n_items)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\nn_common.py"", line 421, in fit
+    train_batch = to_sequence_batch(train, n_items=n_items)
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 124, in to_sequence_batch
+    return _batch_from_frame(
+        train,
+    ...<3 lines>...
+        time_column=time_column,
+    )
+  File ""C:\Users\avmor\Desktop\ovi\seqrec-latent-dynamics\src\models\base.py"", line 75, in _batch_from_frame
+    raise ModelError(""Training events must contain 'item_idx'"")
+src.models.base.ModelError: Training events must contain 'item_idx'
+"
