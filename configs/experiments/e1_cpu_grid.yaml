@@ -1,0 +1,10 @@
+extends: [e1_grid.yaml, e1_cpu.yaml]
+
+paths:
+  runs: results/runs/e1_cpu_grid
+  tables: results/tables/e1_cpu_grid
+  checkpoints: results/checkpoints/e1_cpu_grid
+
+experiment:
+  name: e1_cpu_grid
+  presets: []

@@ -1,0 +1,36 @@
+extends: e1_synthetic.yaml
+
+paths:
+  runs: results/runs/e1_cpu
+  tables: results/tables/e1_cpu
+  checkpoints: results/checkpoints/e1_cpu
+
+data:
+  min_item_events: 2
+
+dataset:
+  max_history_len: 16
+
+experiment:
+  name: e1_cpu
+  synthetic:
+    n_sequences: 512
+  search:
+    max_trials: 2
+  classic:
+    hmm:
+      n_iter: 5
+  neural:
+    training:
+      device: cpu
+      epochs: 3
+      batch_size: 512
+      patience: 2
+    gru4rec:
+      embedding_dim: 24
+      hidden_dim: 32
+      max_seq_len: 16
+    sasrec:
+      hidden_dim: 32
+      n_layers: 1
+      max_seq_len: 16

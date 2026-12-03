@@ -1,0 +1,7 @@
+extends: e1_synthetic.yaml
+
+experiment:
+  name: e1_val75
+  seeds: [42]
+  split:
+    val_quantile: 0.75

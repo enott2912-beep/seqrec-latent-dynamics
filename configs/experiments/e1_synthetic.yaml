@@ -3,8 +3,30 @@ extends: ../base.yaml
 experiment:
   name: e1_synthetic
   presets: [easy, normal, hard]
-  seeds: [42]
+  seeds: [42, 43, 44, 45, 46]
   models: [mostpop, decaypop, itemknn, sessionknn, markov, hmm, gru4rec, sasrec]
+  synthetic:
+    # Keep user lifetimes overlapping on the common time axis, including hard.
+    start_spread_seconds: 86400
+  search:
+    max_trials: 3
+    metric: ndcg@10
+    grids:
+      mostpop: {}
+      decaypop:
+        half_life_seconds: [86400, 604800, 2592000]
+      itemknn:
+        k_neighbors: [50, 100, 200]
+      sessionknn:
+        session_window: [10, 20, 50]
+      markov:
+        alpha: [0.01, 0.1, 1.0]
+      hmm:
+        n_states: [4, 5, 6]
+      gru4rec:
+        dropout: [0.0, 0.1, 0.2]
+      sasrec:
+        dropout: [0.0, 0.1, 0.2]
   split:
     train_quantile: 0.6
     val_quantile: 0.8
@@ -39,10 +61,7 @@ experiment:
       smoothing: 1.0
       fallback: popularity
     hmm:
-      n_states_by_preset:
-        easy: 4
-        normal: 5
-        hard: 6
+      n_states: 5
       n_iter: 20
       tol: 0.0001
       transition_alpha: 0.1

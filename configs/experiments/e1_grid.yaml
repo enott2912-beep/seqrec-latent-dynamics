@@ -1,0 +1,11 @@
+extends: e1_synthetic.yaml
+
+experiment:
+  name: e1_grid
+  presets: []
+  # The normal preset supplies the same catalog, timings and states in every cell.
+  factorial:
+    base_preset: normal
+    noise: [0.02, 0.25]
+    p_stay: [0.82, 0.97]
+    distinguishability: [0.25, 0.90]

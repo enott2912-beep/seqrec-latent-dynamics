@@ -5,7 +5,7 @@ CONFIG ?= configs/base.yaml
 SYNTH_CONFIG ?= configs/synthetic/easy.yaml
 SEED ?= 42
 
-.PHONY: setup lint format test smoke synth exp-% clean
+.PHONY: setup lint format test smoke synth exp-main bench-e1-cpu exp-% clean
 
 setup: $(BIN)/python
 	$(BIN)/python -m pip install --upgrade pip
@@ -34,7 +34,19 @@ smoke:
 synth:
 	$(BIN)/python -m src.synthetic.generator --config $(SYNTH_CONFIG) --seed $(SEED)
 
-# Any experiment module can be launched as `make exp-e1_grid`.
+exp-main:
+	$(BIN)/python -m experiments.e1_synthetic --resume
+	$(BIN)/python -m experiments.e1_report
+
+bench-e1-cpu:
+	$(BIN)/python -m experiments.e1_synthetic --config configs/experiments/e1_cpu.yaml --resume
+	$(BIN)/python -m experiments.e1_report --config configs/experiments/e1_cpu.yaml
+	$(BIN)/python -m experiments.e1_synthetic --config configs/experiments/e1_cpu_grid.yaml --resume
+	$(BIN)/python -m experiments.e1_report --config configs/experiments/e1_cpu_grid.yaml
+	$(BIN)/python -m experiments.e1_synthetic --config configs/experiments/e1_cpu_val75.yaml --resume
+	$(BIN)/python -m experiments.e1_report --config configs/experiments/e1_cpu_val75.yaml --compare-to results/tables/e1_cpu/e1_benchmark
+
+# For modules accepting --config and --seed, for example `make exp-e0_smoke`.
 exp-%:
 	$(BIN)/python -m experiments.$* --config $(CONFIG) --seed $(SEED)
 

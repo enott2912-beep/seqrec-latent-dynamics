@@ -1,0 +1,12 @@
+extends: e1_cpu.yaml
+
+paths:
+  runs: results/runs/e1_cpu_val75
+  tables: results/tables/e1_cpu_val75
+  checkpoints: results/checkpoints/e1_cpu_val75
+
+experiment:
+  name: e1_cpu_val75
+  seeds: [42]
+  split:
+    val_quantile: 0.75

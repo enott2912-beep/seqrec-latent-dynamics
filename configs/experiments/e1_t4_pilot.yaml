@@ -1,0 +1,18 @@
+extends: e1_synthetic.yaml
+
+experiment:
+  name: e1_t4_pilot
+  presets: [easy]
+  seeds: [42]
+  models: [gru4rec, sasrec]
+  search:
+    max_trials: 1
+    grids:
+      gru4rec:
+        dropout: [0.1]
+      sasrec:
+        dropout: [0.1]
+  neural:
+    training:
+      device: cuda
+      epochs: 3
