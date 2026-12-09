@@ -1,0 +1,13 @@
+dataset_source:
+  name: yambda
+  domain: music
+  raw: data/raw/yambda/multi_event.parquet
+  window_start: 5184000
+  window_end: 10368000
+  max_users: 2500
+  max_events_per_split: 100
+
+split:
+  t_train_end: 8294400
+  t_val_end: 9331200
+  gap_seconds: 86400

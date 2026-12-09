@@ -7,6 +7,7 @@ import pytest
 import torch
 from src.models.base import ModelError
 from src.models.gru4rec import GRU4Rec, build_gru4rec
+from src.models.mamba4rec import Mamba4Rec, _selective_scan
 from src.models.sasrec import SASRec, build_sasrec
 from src.training.loop import TrainingConfig
 
@@ -62,7 +63,14 @@ def _sasrec(tmp_path: Path) -> SASRec:
     )
 
 
-@pytest.mark.parametrize("factory", [_gru, _sasrec])
+def _mamba(tmp_path: Path) -> Mamba4Rec:
+    return Mamba4Rec(
+        hidden_dim=8, d_state=4, max_seq_len=20,
+        training_config=_config(tmp_path, "mamba4rec.pt"),
+    )
+
+
+@pytest.mark.parametrize("factory", [_gru, _sasrec, _mamba])
 def test_neural_models_fit_predict_and_encode(tmp_path: Path, factory) -> None:
     model = factory(tmp_path).fit(_sequences(), n_items=4)
     assert model.is_built
@@ -82,6 +90,26 @@ def test_neural_models_fit_predict_and_encode(tmp_path: Path, factory) -> None:
     assert parameters["name"] == model.name
     assert parameters["n_items"] == 4
     assert model.n_parameters > 0
+
+
+@pytest.mark.parametrize("length", [1, 2, 5, 50])
+def test_selective_scan_matches_recurrence(length: int) -> None:
+    decay = torch.rand(2, length, 3, 4, requires_grad=True)
+    drive = torch.randn(2, length, 3, 4, requires_grad=True)
+    state = torch.zeros_like(drive[:, 0])
+    states = []
+    for step in range(length):
+        state = decay[:, step] * state + drive[:, step]
+        states.append(state)
+    expected = torch.stack(states, dim=1)
+    actual = _selective_scan(decay, drive)
+    torch.testing.assert_close(actual, expected)
+    gradients = [
+        torch.autograd.grad(output.square().sum(), (decay, drive), materialize_grads=True)
+        for output in (expected, actual)
+    ]
+    for wanted, measured in zip(*gradients, strict=True):
+        torch.testing.assert_close(measured, wanted)
 
 
 def test_gru_all_positions_and_alias(tmp_path: Path) -> None:

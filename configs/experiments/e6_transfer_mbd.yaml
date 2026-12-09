@@ -1,0 +1,9 @@
+extends: e6_transfer.yaml
+
+paths:
+  tables: results/tables/e6_transfer_3_domains
+
+experiment:
+  datasets: [easy, normal, hard, yambda, retailrocket, mbd]
+  additional_e4_configs: [configs/experiments/e4_mbd.yaml]
+  repeat_slices: true

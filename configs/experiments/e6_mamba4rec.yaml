@@ -1,0 +1,26 @@
+extends: e6_transfer_mbd.yaml
+
+paths:
+  runs: results/runs/e6_mamba4rec
+  checkpoints: results/checkpoints/e6_mamba4rec
+  tables: results/tables/e6_mamba4rec
+
+experiment:
+  mamba4rec:
+    hidden_dim: 64
+    n_layers: 1
+    d_state: 32
+    d_conv: 4
+    expand: 2
+    dropout: 0.1
+    loss: ce
+    max_seq_len: 50
+  common_models: [mostpop, decaypop, itemknn, markov, gru4rec, sasrec, mamba4rec]
+  additional_runs:
+    - runs: results/runs/e6_mamba4rec
+      tables: results/tables/e6_mamba4rec
+      model: mamba4rec
+  additional_claims:
+    - [mamba4rec, mostpop]
+    - [mamba4rec, gru4rec]
+    - [mamba4rec, sasrec]

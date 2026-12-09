@@ -1,0 +1,14 @@
+extends: ../base.yaml
+
+paths:
+  tables: results/tables/e5_latent
+
+experiment:
+  synthetic_config: configs/experiments/e2_history.yaml
+  real_config: configs/experiments/e4_real.yaml
+  users_per_cell: 256
+  batch_size: 256
+  probe_alpha: 1.0
+  changepoint_tolerance: 3
+  distance_quantiles: [0.50, 0.65, 0.75, 0.80, 0.85, 0.90, 0.95, 0.98]
+  pca_points: 1200

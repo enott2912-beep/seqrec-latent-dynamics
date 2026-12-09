@@ -7,7 +7,7 @@ import gc
 import json
 import os
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
@@ -54,6 +54,7 @@ def evaluate_examples(
     batch_size: int,
     repeat_policy: str,
     diagnostics: bool,
+    score_batch: Callable[[Sequence[NextItemExample]], np.ndarray] | None = None,
 ) -> tuple[dict[str, float], pd.DataFrame]:
     histories = [example.history_item_idx for example in examples]
     targets = np.asarray([example.target_item_idx for example in examples], dtype=np.int64)
@@ -65,11 +66,12 @@ def evaluate_examples(
     for start in range(0, len(examples), batch_size):
         chunk = histories[start : start + batch_size]
         began = time.perf_counter()
-        rows = (
-            model.predict_scores_batch(chunk)
-            if neural
-            else [model.predict_scores(history) for history in chunk]
-        )
+        if score_batch is not None:
+            rows = score_batch(examples[start : start + len(chunk)])
+        elif neural:
+            rows = model.predict_scores_batch(chunk)
+        else:
+            rows = [model.predict_scores(history) for history in chunk]
         durations.append(1000 * (time.perf_counter() - began) / len(chunk))
         for index, scores in enumerate(rows, start):
             target = targets[index]
@@ -129,10 +131,11 @@ def _torch_runtime(training: Mapping[str, Any]) -> dict[str, Any]:
 
 def _build_neural(name: str, n_items: int, params: dict[str, Any], training: dict[str, Any]) -> Any:
     from src.models.gru4rec import GRU4Rec
+    from src.models.mamba4rec import Mamba4Rec
     from src.models.sasrec import SASRec
     from src.training.loop import TrainingConfig
 
-    constructor = {"gru4rec": GRU4Rec, "sasrec": SASRec}[name]
+    constructor = {"gru4rec": GRU4Rec, "sasrec": SASRec, "mamba4rec": Mamba4Rec}[name]
     return constructor(
         n_items=n_items, training_config=TrainingConfig.from_mapping(training), **params
     )
@@ -158,9 +161,13 @@ def run_one(
     paths: Mapping[str, Path],
     max_examples: int | None,
     resume: bool,
+    domain: str | None = None,
+    neural_builder: Callable[..., Any] = _build_neural,
+    write_csv: bool = True,
 ) -> str:
-    neural = model_name in NEURAL_MODELS
+    data_name = dataset.scenario.name if domain is not None else "synthetic"
     experiment = config["experiment"]
+    neural = model_name in experiment["neural"] and model_name != "training"
     groups = experiment["neural" if neural else "classic"]
     base_params = dict(groups.get(model_name, {}))
     training = {**groups["training"], "seed": seed} if neural else {}
@@ -186,12 +193,11 @@ def run_one(
             }
         },
     )
-    run_id = make_run_id(
-        "synthetic", model_name, dataset.scenario.name, seed, config_hash(run_config)
-    )
+    run_id = make_run_id(data_name, model_name, dataset.scenario.name, seed, config_hash(run_config))
     records = paths["runs"]
     tables = paths["tables"]
-    per_user_path = tables / "e1_per_user" / f"{run_id}.csv"
+    stage = "e4" if domain is not None else "e1"
+    per_user_path = tables / f"{stage}_per_user" / f"{run_id}.csv"
     run_path = records / f"{run_id}.json"
     if resume and per_user_path.is_file() and run_path.is_file():
         previous = json.loads(run_path.read_text(encoding="utf-8"))
@@ -230,9 +236,9 @@ def run_one(
         train_cfg = {
             **training,
             "checkpoint_dir": checkpoint,
-            "log_path": tables / "e1_logs" / run_id / f"trial_{trial_number:02d}.csv",
+            "log_path": tables / f"{stage}_logs" / run_id / f"trial_{trial_number:02d}.csv",
         }
-        return _build_neural(model_name, dataset.n_items, merged, train_cfg)
+        return neural_builder(model_name, dataset.n_items, merged, train_cfg)
 
     def validate(model: Any) -> float:
         nonlocal best_model, best_score, best_trial, train_sec, candidate_fit_sec
@@ -243,7 +249,10 @@ def run_one(
             model.fit(dataset.train, n_items=dataset.n_items)
         fit_sec = time.perf_counter() - started
         candidate_fit_sec += fit_sec
-        metrics, _ = evaluate_examples(model, dataset.val_examples, diagnostics=False, **evaluate)
+        metrics, _ = evaluate_examples(
+            model, dataset.val_examples, diagnostics=False, **evaluate,
+            score_batch=getattr(model, "predict_examples_batch", None),
+        )
         score = metrics[metric]
         if score > best_score:
             best_model, best_score, best_trial, train_sec = model, score, trial_number, fit_sec
@@ -256,7 +265,7 @@ def run_one(
         import torch
 
         torch.cuda.reset_peak_memory_stats()
-    search_path = tables / "e1_search" / f"{run_id}.json"
+    search_path = tables / f"{stage}_search" / f"{run_id}.json"
     result = hyperparameter_search(
         build,
         search["grids"].get(model_name, {}),
@@ -275,8 +284,11 @@ def run_one(
         indices = sorted(rng.choice(len(examples), max_examples, replace=False))
         examples = [examples[index] for index in indices]
     started = time.perf_counter()
-    metrics, per_user = evaluate_examples(best_model, examples, diagnostics=True, **evaluate)
-    if model_name == "hmm":
+    metrics, per_user = evaluate_examples(
+        best_model, examples, diagnostics=True, **evaluate,
+        score_batch=getattr(best_model, "predict_examples_batch", None),
+    )
+    if model_name == "hmm" and domain is None:
         states = dataset.history_states.set_index("user_idx").loc[per_user["user_id"], "state_id"]
         predicted = [best_model.predict_state(example.history_item_idx) for example in examples]
         state_metrics = evaluate_states(states.tolist(), predicted)
@@ -298,6 +310,7 @@ def run_one(
     history = getattr(best_model, "training_history_", None)
     extra = {
         **dataset.metadata,
+        **({"domain": domain} if domain is not None else {}),
         "source": os.getenv("SEQREC_SOURCE"),
         "effective_model_params": {**base_params, **(result.best_params or {})},
         "runtime": {**runtime, "packages": package_versions("numpy", "pandas", "scipy", "psutil")},
@@ -323,7 +336,7 @@ def run_one(
     _write_per_user(per_user_path, per_user)
     write_run_result(
         run_config,
-        dataset="synthetic",
+        dataset=data_name,
         model=model_name,
         preset=dataset.scenario.name,
         split="test",
@@ -335,6 +348,7 @@ def run_one(
         n_params=count_parameters(best_model),
         extra=extra,
         runs_dir=records,
+        write_csv=write_csv,
     )
     LOGGER.info("%s: test %s=%.5f users=%d", run_id, metric, metrics[metric], len(examples))
     return run_id

@@ -1,0 +1,10 @@
+extends: e2_history.yaml
+
+paths:
+  runs: results/runs/e3_features
+  tables: results/tables/e3_features
+  checkpoints: results/checkpoints/e3_features
+
+experiment:
+  name: e3_features
+  variants: [actions, gaps, absolute_time, shuffled_gaps]

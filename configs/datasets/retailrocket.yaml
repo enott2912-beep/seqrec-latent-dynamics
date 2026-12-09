@@ -1,0 +1,11 @@
+dataset_source:
+  name: retailrocket
+  domain: ecommerce
+  raw: data/raw/retailrocket/ecommerce-dataset.zip
+  max_users: 15000
+  max_events_per_split: 100
+
+split:
+  t_train_end: 1437696000
+  t_val_end: 1440115200
+  gap_seconds: 86400

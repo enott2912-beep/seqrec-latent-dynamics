@@ -37,6 +37,8 @@ class NextItemExample:
     target_split: str
     history_item_idx: tuple[int, ...]
     history_end_timestamp: int | None
+    history_timestamps: tuple[int, ...] = ()
+    history_actions: tuple[str, ...] = ()
 
     @property
     def history_length(self) -> int:
@@ -121,6 +123,7 @@ def make_next_item_examples(
     max_history_len: int = 50,
     min_history_len: int = 1,
     targets: str = "all",
+    include_history_features: bool = False,
 ) -> list[NextItemExample]:
     """Build examples for events in *target_split*.
 
@@ -149,6 +152,7 @@ def make_next_item_examples(
         item_idx = group["item_idx"].to_numpy(dtype="int64", copy=False)
         split = group["split"].to_numpy(dtype=object, copy=False)
         timestamps = group["timestamp"].to_numpy(dtype="int64", copy=False)
+        actions = group["action_type"].to_numpy() if include_history_features else None
         in_history = np.isin(split, list(history_set))
         is_target = np.isin(split, list(target_set))
         positions = np.flatnonzero(is_target)
@@ -175,6 +179,13 @@ def make_next_item_examples(
                     target_split=str(split[position]),
                     history_item_idx=tuple(int(value) for value in history.tolist()),
                     history_end_timestamp=int(timestamps[history_positions[-1]]),
+                    history_timestamps=(
+                        tuple(timestamps[history_positions].tolist())
+                        if include_history_features else ()
+                    ),
+                    history_actions=(
+                        tuple(actions[history_positions].tolist()) if actions is not None else ()
+                    ),
                 )
             )
 
@@ -231,6 +242,7 @@ def make_evaluation_examples(
     max_history_len: int | None = None,
     min_history_len: int | None = None,
     targets: str | None = None,
+    include_history_features: bool = False,
 ) -> list[NextItemExample]:
     """Examples for the final evaluation protocol (test target by default)."""
 
@@ -247,6 +259,7 @@ def make_evaluation_examples(
         max_history_len=max_len,
         min_history_len=min_len,
         targets=target_mode,
+        include_history_features=include_history_features,
     )
 
 

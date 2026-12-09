@@ -1,0 +1,22 @@
+extends: e2_history_pilot.yaml
+
+paths:
+  runs: results/runs/e2_history
+  tables: results/tables/e2_history
+  checkpoints: results/checkpoints/e2_history
+
+experiment:
+  name: e2_history
+  presets: [normal, hard]
+  seeds: [42, 43, 44, 45, 46]
+  scenario_parameters:
+    normal:
+      n_states: 6
+      dropout: 0.0
+      hmm_reference: synthetic__hmm__normal__s42__9c69aed8
+      sasrec_reference: synthetic__sasrec__normal__s42__de3af33e
+    hard:
+      n_states: 4
+      dropout: 0.0
+      hmm_reference: synthetic__hmm__hard__s42__3bcc6d9c
+      sasrec_reference: synthetic__sasrec__hard__s42__0a24d242

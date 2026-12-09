@@ -1,0 +1,28 @@
+extends: e1_synthetic.yaml
+
+paths:
+  runs: results/runs/e2_history_pilot
+  tables: results/tables/e2_history_pilot
+  checkpoints: results/checkpoints/e2_history_pilot
+
+dataset:
+  max_history_len: 100
+
+experiment:
+  name: e2_history_pilot
+  presets: [normal]
+  seeds: [42]
+  models: [hmm, sasrec]
+  history_lengths: [5, 10, 20, 50, 100]
+  classic:
+    hmm:
+      n_states: 6
+  neural:
+    training:
+      device: cuda
+    sasrec:
+      max_seq_len: 100
+      dropout: 0.0
+  e1_validation_reference:
+    hmm: synthetic__hmm__normal__s42__9c69aed8
+    sasrec: synthetic__sasrec__normal__s42__de3af33e

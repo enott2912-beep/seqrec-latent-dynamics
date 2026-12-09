@@ -1,0 +1,33 @@
+extends: e1_synthetic.yaml
+
+paths:
+  runs: results/runs/e4_real
+  tables: results/tables/e4_real
+  checkpoints: results/checkpoints/e4_real
+
+data:
+  max_seq_len: 100
+
+experiment:
+  name: e4_real
+  datasets: [yambda, retailrocket]
+  seeds: [42, 43, 44]
+  models: [mostpop, decaypop, itemknn, markov, gru4rec, sasrec, sasrec_actions, sasrec_time, sasrec_shuffled]
+  search:
+    max_trials: 2
+    grids:
+      decaypop: {half_life_seconds: [86400, 604800]}
+      itemknn: {k_neighbors: [50, 100]}
+      markov: {alpha: [0.1, 1.0]}
+      gru4rec: {dropout: [0.0, 0.1]}
+      sasrec: {dropout: [0.0, 0.1]}
+      sasrec_actions: {dropout: [0.0, 0.1]}
+      sasrec_time: {dropout: [0.0, 0.1]}
+      sasrec_shuffled: {dropout: [0.0, 0.1]}
+  neural:
+    training:
+      device: cuda
+      epochs: 20
+    sasrec_actions: {}
+    sasrec_time: {}
+    sasrec_shuffled: {}

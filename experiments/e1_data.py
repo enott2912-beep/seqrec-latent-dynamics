@@ -83,10 +83,17 @@ class PreparedDataset:
     n_items: int
     history_states: pd.DataFrame
     metadata: dict[str, Any]
+    events: pd.DataFrame | None = None
 
 
 def prepare_dataset(
-    config: Mapping[str, Any], scenario: Scenario, seed: int, data_dir: Path | None = None
+    config: Mapping[str, Any],
+    scenario: Scenario,
+    seed: int,
+    data_dir: Path | None = None,
+    *,
+    include_history_features: bool = False,
+    include_events: bool = False,
 ) -> PreparedDataset:
     root = data_dir or resolve_path(get_in(config, "paths.synthetic", "data/synthetic")) / "e1"
     events_path, truth_path = synthetic_files(root, scenario, seed)
@@ -111,7 +118,9 @@ def prepare_dataset(
     val_examples = make_evaluation_examples(
         indexed, config, target_split="val", history_splits=("train", "gap"), targets="last"
     )
-    test_examples = make_evaluation_examples(indexed, config, targets="last")
+    test_examples = make_evaluation_examples(
+        indexed, config, targets="last", include_history_features=include_history_features
+    )
     if not val_examples or not test_examples:
         raise ValueError(
             f"GTS produced {len(val_examples)} val and {len(test_examples)} test examples "
@@ -135,6 +144,8 @@ def prepare_dataset(
         "n_test_users": len(test_examples),
     }
     compact = ["user_idx", "item_idx", "timestamp"]
+    if include_history_features:
+        compact.append("action_type")
     return PreparedDataset(
         scenario,
         indexed.loc[indexed["split"] == "train", compact].reset_index(drop=True),
@@ -144,4 +155,5 @@ def prepare_dataset(
         len(items),
         history_states,
         metadata,
+        indexed if include_events else None,
     )

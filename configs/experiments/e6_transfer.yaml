@@ -1,0 +1,15 @@
+extends: ../base.yaml
+
+paths:
+  tables: results/tables/e6_transfer
+
+experiment:
+  e1_tables: results/tables/anchors
+  e1_runs: results/runs/anchors
+  e4_config: configs/experiments/e4_real.yaml
+  datasets: [easy, normal, hard, yambda, retailrocket]
+  seeds: [42, 43, 44]
+  common_models: [mostpop, decaypop, itemknn, markov, gru4rec, sasrec]
+  n_boot: 1000
+  bootstrap_seed: 42
+  min_slice_users: 30

@@ -1,0 +1,11 @@
+extends: e4_real.yaml
+
+paths:
+  runs: results/runs/e4_mbd
+  tables: results/tables/e4_mbd
+  checkpoints: results/checkpoints/e4_mbd
+
+experiment:
+  name: e4_mbd
+  datasets: [mbd]
+  models: [mostpop, decaypop, itemknn, markov, gru4rec, sasrec]

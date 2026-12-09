@@ -1,0 +1,14 @@
+dataset_source:
+  name: mbd
+  domain: banking
+  raw: data/raw/mbd/detail.tar.gz
+  # 2022-09-01 through the start of 2022-11-01 in the supplied event clock.
+  window_start: 1661990400
+  window_end: 1667260800
+  max_users: 3000
+  max_events_per_split: 100
+
+split:
+  t_train_end: 1665100800
+  t_val_end: 1666137600
+  gap_seconds: 86400
