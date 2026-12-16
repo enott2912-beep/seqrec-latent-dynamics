@@ -8,7 +8,7 @@ base class. Negative sampling is only used by the training losses.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -407,6 +407,9 @@ class TorchSequenceRecommender(nn.Module):
         val = [sequence for index, sequence in enumerate(sequences) if index in val_indices]
         return train, val
 
+    def _prepare_training_sequences(self, sequences: Sequence[np.ndarray]) -> None:
+        """Fit optional input statistics after the validation split."""
+
     def fit(
         self,
         train: Any,
@@ -414,6 +417,8 @@ class TorchSequenceRecommender(nn.Module):
         *,
         n_items: int | None = None,
         config: TrainingConfig | None = None,
+        validation_score: Callable[[], float] | None = None,
+        resume_validation_training: bool = False,
     ) -> Self:
         if config is not None:
             self.training_config = config
@@ -429,6 +434,7 @@ class TorchSequenceRecommender(nn.Module):
         else:
             train_sequences, val_sequences = self._split_sequences(list(train_batch.sequences))
 
+        self._prepare_training_sequences(train_sequences)
         train_histories, train_targets = make_next_item_examples(
             train_sequences,
             max_history_len=self.max_seq_len,
@@ -471,6 +477,8 @@ class TorchSequenceRecommender(nn.Module):
             val_loader,
             loss_fn,
             self.training_config,
+            validation_score=validation_score,
+            resume_validation_training=resume_validation_training,
         )
         self.eval()
         return self

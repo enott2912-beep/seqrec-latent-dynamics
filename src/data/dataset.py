@@ -92,8 +92,8 @@ def _resolve_settings(
         raise DatasetError("min_history_len must be non-negative")
     if min_len > max_len:
         raise DatasetError("min_history_len cannot exceed max_history_len")
-    if target_mode not in {"all", "last"}:
-        raise DatasetError("targets must be 'all' or 'last'")
+    if target_mode not in {"all", "first", "last"}:
+        raise DatasetError("targets must be 'all', 'first' or 'last'")
     return max_len, min_len, target_mode
 
 
@@ -153,7 +153,7 @@ def make_next_item_examples(
         split = group["split"].to_numpy(dtype=object, copy=False)
         timestamps = group["timestamp"].to_numpy(dtype="int64", copy=False)
         actions = group["action_type"].to_numpy() if include_history_features else None
-        in_history = np.isin(split, list(history_set))
+        eligible_history = np.flatnonzero(np.isin(split, list(history_set)) & (item_idx >= 0))
         is_target = np.isin(split, list(target_set))
         positions = np.flatnonzero(is_target)
         if targets == "last":
@@ -163,10 +163,8 @@ def make_next_item_examples(
             target_item = int(item_idx[position])
             if target_item < 0:
                 continue
-            history_positions = np.flatnonzero(in_history[:position])
-            history_positions = history_positions[item_idx[history_positions] >= 0]
-            if history_positions.size > max_len:
-                history_positions = history_positions[-max_len:]
+            end = int(eligible_history.searchsorted(position))
+            history_positions = eligible_history[max(0, end - max_len):end]
             if history_positions.size < min_len:
                 continue
             history = item_idx[history_positions]
@@ -188,6 +186,8 @@ def make_next_item_examples(
                     ),
                 )
             )
+            if targets == "first":
+                break
 
     examples.sort(
         key=lambda example: (

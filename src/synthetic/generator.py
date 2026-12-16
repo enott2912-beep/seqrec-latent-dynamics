@@ -80,6 +80,7 @@ class SyntheticConfig:
     start_spread_seconds: int
     output_dir: str | None
     seed: int | None
+    balanced_popularity: bool = False
 
     @property
     def mean_state_durations(self) -> tuple[float, ...]:
@@ -128,6 +129,13 @@ class SyntheticConfig:
             raise SyntheticError("noise_tau_mean must be positive")
 
         initial_state_probs = _initial_probs(section.get("initial_state_probs"), n_states)
+        balanced_popularity = section.get("balanced_popularity", False)
+        if not isinstance(balanced_popularity, bool):
+            raise SyntheticError("balanced_popularity must be a boolean")
+        if balanced_popularity and (
+            len(set(stay_probs)) != 1 or len(set(initial_state_probs)) != 1
+        ):
+            raise SyntheticError("balanced_popularity requires symmetric transitions and uniform initial states")
 
         start_timestamp = _as_int(section, "start_timestamp", 1_700_000_000)
         start_spread = _as_int(section, "start_spread_seconds", 30 * 24 * 3600)
@@ -158,6 +166,7 @@ class SyntheticConfig:
             start_spread_seconds=start_spread,
             output_dir=None if output_dir is None else str(output_dir),
             seed=seed,
+            balanced_popularity=balanced_popularity,
         )
 
 
@@ -279,6 +288,7 @@ def _state_item_distributions(
     *,
     distinguishability: float,
     alpha: float,
+    balanced_popularity: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Build ``B`` as a mixture of the global and state-specific popularity.
 
@@ -293,6 +303,15 @@ def _state_item_distributions(
     for state, block in enumerate(blocks):
         local = np.power(np.arange(block.size) + 1.0, -alpha)
         specific[state, block] = local / local.sum()
+
+    if balanced_popularity:
+        # Partition cumulative probability into equal-mass intervals. A
+        # boundary item can belong to two (or more) states.
+        upper = np.cumsum(popularity[order])
+        lower = np.concatenate(([0.0], upper[:-1]))
+        for state in range(n_states):
+            overlap = np.minimum(upper, (state + 1) / n_states) - np.maximum(lower, state / n_states)
+            specific[state, order] = n_states * np.maximum(overlap, 0.0)
 
     matrix = (1.0 - distinguishability) * popularity[None, :] + distinguishability * specific
     matrix /= matrix.sum(axis=1, keepdims=True)
@@ -360,6 +379,7 @@ def generate_synthetic(
         order,
         distinguishability=spec.distinguishability,
         alpha=spec.popularity_alpha,
+        balanced_popularity=spec.balanced_popularity,
     )
     transition = _transition_matrix(spec.stay_probs)
     actions = _action_matrix(spec.n_states, spec.action_types, spec.action_separation)
@@ -469,6 +489,7 @@ def generate_synthetic(
             "popularity_alpha": spec.popularity_alpha,
             "noise_epsilon": spec.noise,
             "distinguishability": spec.distinguishability,
+            **({"balanced_popularity": True} if spec.balanced_popularity else {}),
             "b_mean_pairwise_tv": mean_tv,
             "b_min_pairwise_tv": min_tv,
             "A": _rounded(transition),
@@ -510,6 +531,7 @@ def _dataclass_dict(spec: SyntheticConfig) -> dict[str, Any]:
         "n_states": spec.n_states,
         "popularity_alpha": spec.popularity_alpha,
         "distinguishability": spec.distinguishability,
+        **({"balanced_popularity": True} if spec.balanced_popularity else {}),
         "noise": spec.noise,
         "stay_probs": list(spec.stay_probs),
         "action_types": list(spec.action_types),

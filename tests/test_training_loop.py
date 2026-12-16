@@ -154,3 +154,39 @@ def test_save_and_load_checkpoint_with_optimizer(tmp_path: Path) -> None:
 
     with pytest.raises(TrainingError):
         load_checkpoint(tmp_path / "missing-model-file.pt")
+
+
+def test_validation_score_selects_checkpoint_and_is_logged(tmp_path: Path) -> None:
+    model = _DummyModel()
+    loader = DataLoader(_DictDataset(4), batch_size=4)
+    scores = iter((0.2, 0.4, 0.3))
+    history = train_model(
+        model, loader, loader, nn.CrossEntropyLoss(), _config(tmp_path, epochs=3),
+        validation_score=lambda: next(scores),
+    )
+
+    assert history.best_epoch == 2
+    assert [record.val_score for record in history.records] == [0.2, 0.4, 0.3]
+    assert load_checkpoint(tmp_path / "model.pt")["extra"]["val_score"] == 0.4
+    assert load_checkpoint(tmp_path / "model_last.pt")["epoch"] == 3
+    assert (tmp_path / "train.csv").read_text().splitlines()[0].endswith("val_score")
+
+
+def test_validation_training_resumes_optimizer_and_epoch_history(tmp_path: Path) -> None:
+    loader = DataLoader(_DictDataset(4), batch_size=4, shuffle=True, generator=torch.Generator().manual_seed(7))
+    loss = nn.CrossEntropyLoss()
+    scores = iter((0.2, 0.3))
+    train_model(
+        _DummyModel(), loader, loader, loss, _config(tmp_path, epochs=2),
+        validation_score=lambda: next(scores), resume_validation_training=True,
+    )
+    resumed = _DummyModel()
+    history = train_model(
+        resumed, loader, loader, loss, _config(tmp_path, epochs=3),
+        validation_score=lambda: 0.4, resume_validation_training=True,
+    )
+    assert [row.epoch for row in history.records] == [1, 2, 3]
+    assert history.best_epoch == 3
+    saved = torch.load(tmp_path / "model_last.pt", weights_only=False)
+    assert next(iter(saved["optimizer_state"]["state"].values()))["step"] == 3
+    assert len((tmp_path / "train.csv").read_text().splitlines()) == 4

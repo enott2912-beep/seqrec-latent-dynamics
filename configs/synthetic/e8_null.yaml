@@ -1,0 +1,5 @@
+extends: e8_signal.yaml
+
+synthetic:
+  preset: e8_null
+  distinguishability: 0.0

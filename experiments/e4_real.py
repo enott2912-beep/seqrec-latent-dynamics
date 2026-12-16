@@ -99,7 +99,8 @@ def prepare(config: dict, seed: int, *, include_events: bool = False) -> Prepare
 
 
 def neural_builder(name: str, n_items: int, params: dict, training: dict):
-    if name not in FEATURE_MODELS:
+    variants = {**FEATURE_MODELS, "sasrec_absolute_time": "absolute_time"}
+    if name not in variants:
         return _build_neural(name, n_items, params, training)
 
     import torch
@@ -110,10 +111,10 @@ def neural_builder(name: str, n_items: int, params: dict, training: dict):
     from src.models.sasrec import SASRec
     from src.training.loop import TrainingConfig, train_model
 
-    variant = FEATURE_MODELS[name]
+    variant = variants[name]
 
     class FeatureSASRec(SASRec):
-        def fit(self, train, val=None, *, n_items=None):
+        def fit(self, train, val=None, *, n_items=None, validation_score=None, resume_validation_training=False):
             cfg = self.training_config
             set_seed(cfg.seed, check_hash_seed=False)
             self.features = EventFeatures(train, variant, self.max_seq_len, cfg.seed)
@@ -127,7 +128,10 @@ def neural_builder(name: str, n_items: int, params: dict, training: dict):
                 self.loss_mode, self.n_items, n_negatives=self.n_negatives,
                 temperature=self.temperature,
             )
-            self.training_history_ = train_model(self, train_loader, val_loader, loss, cfg)
+            self.training_history_ = train_model(
+                self, train_loader, val_loader, loss, cfg, validation_score=validation_score,
+                resume_validation_training=resume_validation_training,
+            )
             self.eval()
             return self
 

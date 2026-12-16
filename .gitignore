@@ -36,3 +36,4 @@ results/checkpoints/*
 # Local EDA runs
 results/eda/
 .ipynb_checkpoints/
+.docx

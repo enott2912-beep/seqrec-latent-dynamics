@@ -1,0 +1,7 @@
+extends: [e7_prediction_switch_real.yaml, e6_mamba4rec.yaml]
+
+experiment:
+  name: e8_control
+  synthetic:
+    n_sequences: 1024
+    catalog_size: 1000

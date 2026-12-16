@@ -36,6 +36,10 @@
 
 </div>
 
+## Авторская модель PredictionSwitch (E7)
+
+На реальных выборках PredictionSwitch получила NDCG@10 **0,03722 / 0,38614 / 0,75713** на Yambda, RetailRocket и MBD-mini соответственно. [Отчёт E7](docs/benchmarks/e7/README.md)
+
 ## Содержание
 
 - [Коротко о главном](#коротко-о-главном)

@@ -36,6 +36,10 @@
 
 </div>
 
+## PredictionSwitch benchmark (E7)
+
+PredictionSwitch reached test NDCG@10 of **0.03722 / 0.38614 / 0.75713** on Yambda, RetailRocket, and MBD-mini, respectively. [E7 report](docs/benchmarks/e7/README.md)
+
 ## Contents
 
 - [TL;DR](#tldr)

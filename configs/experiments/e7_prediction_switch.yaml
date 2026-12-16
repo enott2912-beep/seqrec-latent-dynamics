@@ -1,0 +1,29 @@
+extends: e1_synthetic.yaml
+
+paths:
+  runs: results/runs/e7_prediction_switch
+  tables: results/tables/e7_prediction_switch
+  checkpoints: results/checkpoints/e7_prediction_switch
+
+experiment:
+  name: e7_prediction_switch
+  seeds: [42, 43, 44]
+  models: [mostpop, prediction_switch, prediction_switch_no_feedback]
+  ranking:
+    eval_batch_size: 128
+  search:
+    max_trials: 1
+  neural:
+    training:
+      batch_size: 64
+    prediction_switch:
+      hidden_dim: 64
+      n_states: 4
+      dropout: 0.1
+      max_seq_len: 50
+    prediction_switch_no_feedback:
+      hidden_dim: 64
+      n_states: 4
+      dropout: 0.1
+      max_seq_len: 50
+      prediction_feedback: false

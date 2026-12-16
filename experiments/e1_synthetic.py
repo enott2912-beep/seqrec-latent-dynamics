@@ -41,7 +41,7 @@ CLASSIC_MODELS = {
     "markov": MarkovChain,
     "hmm": DiscreteHMM,
 }
-NEURAL_MODELS = ("gru4rec", "sasrec")
+NEURAL_MODELS = ("gru4rec", "sasrec", "prediction_switch", "prediction_switch_no_feedback")
 
 
 def evaluate_examples(
@@ -132,10 +132,20 @@ def _torch_runtime(training: Mapping[str, Any]) -> dict[str, Any]:
 def _build_neural(name: str, n_items: int, params: dict[str, Any], training: dict[str, Any]) -> Any:
     from src.models.gru4rec import GRU4Rec
     from src.models.mamba4rec import Mamba4Rec
+    from src.models.prediction_switch import PredictionSwitch
     from src.models.sasrec import SASRec
     from src.training.loop import TrainingConfig
 
-    constructor = {"gru4rec": GRU4Rec, "sasrec": SASRec, "mamba4rec": Mamba4Rec}[name]
+    constructors = {
+        "gru4rec": GRU4Rec,
+        "sasrec": SASRec,
+        "mamba4rec": Mamba4Rec,
+        "prediction_switch": PredictionSwitch,
+        "prediction_switch_no_feedback": PredictionSwitch,
+    }
+    constructor = constructors[name]
+    if name == "prediction_switch_no_feedback":
+        params = {**params, "prediction_feedback": False}
     return constructor(
         n_items=n_items, training_config=TrainingConfig.from_mapping(training), **params
     )

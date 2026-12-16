@@ -1,0 +1,15 @@
+extends: normal.yaml
+
+synthetic:
+  preset: e8_signal
+  seq_len_min: 100
+  seq_len_max: 100
+  n_states: 4
+  popularity_alpha: 0.8
+  distinguishability: 0.9
+  noise: 0.02
+  p_stay: 0.97
+  balanced_popularity: true
+  action_separation: 0.0
+  tau_means: [1800, 1800, 1800, 1800]
+  noise_tau_mean: 1800

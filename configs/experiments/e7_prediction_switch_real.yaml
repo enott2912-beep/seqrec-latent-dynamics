@@ -1,0 +1,14 @@
+extends: [e4_real.yaml, e7_prediction_switch.yaml]
+
+paths:
+  runs: results/runs/e7_prediction_switch_real
+  tables: results/tables/e7_prediction_switch_real
+  checkpoints: results/checkpoints/e7_prediction_switch_real
+
+experiment:
+  name: e7_prediction_switch_real
+  datasets: [yambda, retailrocket, mbd]
+  neural:
+    training:
+      device: cuda
+      epochs: 20

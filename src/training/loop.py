@@ -9,12 +9,14 @@ over any ``nn.Module`` whose forward signature is
 from __future__ import annotations
 
 import csv
+import random
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any, TextIO
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
@@ -111,6 +113,7 @@ class EpochRecord:
     val_loss: float | None
     lr: float
     runtime_sec: float
+    val_score: float | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -119,6 +122,7 @@ class EpochRecord:
             "val_loss": self.val_loss,
             "lr": self.lr,
             "runtime_sec": self.runtime_sec,
+            "val_score": self.val_score,
         }
 
 
@@ -191,11 +195,12 @@ class CsvLogger:
 
     FIELDS = ("epoch", "train_loss", "val_loss", "lr", "runtime_sec")
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, log_score: bool = False) -> None:
         self.path = resolve_path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._handle: TextIO = self.path.open("a", encoding="utf-8", newline="")
-        self._writer = csv.DictWriter(self._handle, fieldnames=self.FIELDS, extrasaction="ignore")
+        columns = (*self.FIELDS, "val_score") if log_score else self.FIELDS
+        self._writer = csv.DictWriter(self._handle, fieldnames=columns, extrasaction="ignore")
         if self.path.stat().st_size == 0:
             self._writer.writeheader()
             self._handle.flush()
@@ -234,7 +239,9 @@ def save_checkpoint(
     }
     if optimizer is not None:
         payload["optimizer_state"] = optimizer.state_dict()
-    torch.save(payload, destination)
+    pending = destination.with_suffix(destination.suffix + ".tmp")
+    torch.save(payload, pending)
+    pending.replace(destination)
     return destination
 
 
@@ -339,6 +346,8 @@ def train_model(
     *,
     checkpoint_path: str | Path | None = None,
     logger: CsvLogger | None = None,
+    validation_score: Callable[[], float] | None = None,
+    resume_validation_training: bool = False,
 ) -> TrainingHistory:
     """Train *model* and return the epoch history and best checkpoint."""
 
@@ -356,14 +365,12 @@ def train_model(
     if path is not None:
         last_path = path.with_name(f"{path.stem}_last{path.suffix}")
 
-    own_logger = logger is None and config.log_path is not None
-    active_logger = logger
-    if own_logger and config.log_path is not None:
-        active_logger = CsvLogger(config.log_path)
-
     early = (
-        EarlyStopping(patience=config.patience, min_delta=config.min_delta, mode="min")
-        if val_loader is not None
+        EarlyStopping(
+            patience=config.patience, min_delta=config.min_delta,
+            mode="max" if validation_score is not None else "min",
+        )
+        if val_loader is not None or validation_score is not None
         else None
     )
     records: list[EpochRecord] = []
@@ -372,8 +379,43 @@ def train_model(
     best_val: float | None = None
     stopped_early = False
 
+    if resume_validation_training:
+        if validation_score is None or last_path is None:
+            raise TrainingError("Resumable training requires a validation score and checkpoint directory")
+        if last_path.is_file():
+            saved = load_checkpoint(last_path, model=model, optimizer=optimizer, map_location=device)
+            extra = saved["extra"]
+            state = extra.get("continuation")
+            if state is None or early is None:
+                raise TrainingError("Checkpoint does not contain validation continuation state")
+            records = [EpochRecord(**row) for row in state["records"]]
+            best_state = state["best_state"]
+            best_val = state["best_val_loss"]
+            best_epoch = early.best_epoch = state["best_epoch"]
+            early.best_value = state["best_score"]
+            early.wait = state["wait"]
+            stopped_early = early.wait >= early.patience
+            random.setstate(state["python_rng"])
+            np.random.set_state(state["numpy_rng"])
+            torch.set_rng_state(state["torch_rng"].cpu())
+            if device.type == "cuda":
+                torch.cuda.set_rng_state(state["cuda_rng"].cpu(), device)
+            if train_loader.generator is not None:
+                train_loader.generator.set_state(state["loader_rng"].cpu())
+
+    own_logger = logger is None and config.log_path is not None
+    active_logger = logger
+    if own_logger and config.log_path is not None:
+        if resume_validation_training:
+            resolve_path(config.log_path).unlink(missing_ok=True)
+        active_logger = CsvLogger(config.log_path, log_score=validation_score is not None)
+        for record in records:
+            active_logger.log(record)
+
     try:
-        for epoch in range(1, config.epochs + 1):
+        start = records[-1].epoch + 1 if records else 1
+        end = start if stopped_early else config.epochs + 1
+        for epoch in range(start, end):
             started = time.perf_counter()
             train_loss = _train_epoch(
                 model,
@@ -389,21 +431,24 @@ def train_model(
                 else None
             )
             runtime = time.perf_counter() - started
+            score = validation_score() if validation_score is not None else None
+            monitored = score if validation_score is not None else val_loss
             record = EpochRecord(
                 epoch=epoch,
                 train_loss=train_loss,
                 val_loss=val_loss,
                 lr=float(optimizer.param_groups[0]["lr"]),
                 runtime_sec=runtime,
+                val_score=score,
             )
             records.append(record)
             if active_logger is not None:
                 active_logger.log(record)
 
-            if early is not None and val_loss is not None:
-                outcome = early.step(val_loss, epoch)
+            if early is not None and monitored is not None:
+                outcome = early.step(monitored, epoch)
                 if outcome.improved:
-                    best_val = float(val_loss)
+                    best_val = val_loss
                     best_epoch = epoch
                     best_state = {
                         key: value.detach().cpu().clone()
@@ -416,8 +461,28 @@ def train_model(
                             optimizer=optimizer,
                             epoch=epoch,
                             config=config,
-                            extra={"val_loss": val_loss},
+                            extra={"val_loss": val_loss, "val_score": score},
                         )
+                if validation_score is not None and early.wait == 5:
+                    for group in optimizer.param_groups:
+                        group["lr"] *= 0.5
+                if validation_score is not None and last_path is not None:
+                    extra: dict[str, Any] = {"val_loss": val_loss, "val_score": score}
+                    if resume_validation_training:
+                        extra["continuation"] = {
+                            "records": [row.as_dict() for row in records],
+                            "best_state": best_state, "best_val_loss": best_val,
+                            "best_epoch": best_epoch, "best_score": early.best_value, "wait": early.wait,
+                            "python_rng": random.getstate(), "numpy_rng": np.random.get_state(),
+                            "torch_rng": torch.get_rng_state(),
+                            "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+                            "loader_rng": train_loader.generator.get_state()
+                            if train_loader.generator is not None else None,
+                        }
+                    save_checkpoint(
+                        last_path, model, optimizer=optimizer, epoch=epoch, config=config,
+                        extra=extra,
+                    )
                 if outcome.should_stop:
                     stopped_early = True
                     break
@@ -439,7 +504,7 @@ def train_model(
         if own_logger and active_logger is not None:
             active_logger.close()
 
-    if last_path is not None:
+    if last_path is not None and validation_score is None:
         save_checkpoint(
             last_path,
             model,

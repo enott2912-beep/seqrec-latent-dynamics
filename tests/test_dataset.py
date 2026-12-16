@@ -152,3 +152,19 @@ def test_missing_reindexing_or_split_raises() -> None:
             history_splits=("train",),
             targets="middle",
         )
+
+
+def test_first_target_and_updated_history_use_only_prior_rows() -> None:
+    events = indexed_events()
+    last = events.iloc[[-1]].assign(item_idx=4, item_id="e", timestamp=50)
+    events = pd.concat([events, last], ignore_index=True)
+    near = make_evaluation_examples(events, targets="first")
+    fixed = make_evaluation_examples(events, targets="last")
+    updated = make_evaluation_examples(events, targets="last", history_splits=("train", "val", "test"))
+
+    assert near[0].target_item_idx == 3
+    assert (fixed[0].target_item_idx, fixed[0].target_position) == (
+        updated[0].target_item_idx, updated[0].target_position,
+    )
+    assert fixed[0].history_item_idx == (0, 1, 2)
+    assert updated[0].history_item_idx == (0, 1, 2, 3)
