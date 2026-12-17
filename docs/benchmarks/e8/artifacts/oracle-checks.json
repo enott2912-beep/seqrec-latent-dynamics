@@ -1,0 +1,19 @@
+{
+  "filter_matches_enumeration": true,
+  "population_invariant": true,
+  "null_matches_population": true,
+  "n_cells": 9,
+  "seeds": [
+    142,
+    143,
+    144,
+    145,
+    146
+  ],
+  "prefix": 50,
+  "horizons": [
+    1,
+    10,
+    50
+  ]
+}

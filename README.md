@@ -15,41 +15,45 @@
   <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white"></a>
   <a href="https://pytorch.org/"><img alt="PyTorch 2.0+" src="https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=for-the-badge&amp;logo=pytorch&amp;logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2EA44F?style=for-the-badge"></a>
-  <a href="#quality-gates"><img alt="148 test functions" src="https://img.shields.io/badge/Tests-148-0A7EA4?style=for-the-badge&amp;logo=pytest&amp;logoColor=white"></a>
+  <a href="#quality-gates"><img alt="151 test functions" src="https://img.shields.io/badge/Tests-151-0A7EA4?style=for-the-badge&amp;logo=pytest&amp;logoColor=white"></a>
   <a href="#quality-gates"><img alt="Ruff and Black" src="https://img.shields.io/badge/Style-ruff%20%2B%20black-000000?style=for-the-badge"></a>
-</p>
-
-<p>
-  <a href="docs/benchmarks/final/README.md"><img alt="Six experiments E1-E6" src="https://img.shields.io/badge/Experiments-E1--E6-6F42C1?style=for-the-badge"></a>
-  <a href="#model-zoo"><img alt="Nine models" src="https://img.shields.io/badge/Models-9-1F6FEB?style=for-the-badge"></a>
-  <a href="#synthetic-data"><img alt="Three synthetic presets" src="https://img.shields.io/badge/Synthetic-3%20presets-8B5CF6?style=for-the-badge"></a>
-  <a href="#real-data"><img alt="Three real datasets" src="https://img.shields.io/badge/Real%20data-3%20datasets-D97706?style=for-the-badge"></a>
-  <a href="docs/benchmarks/e1/README.md"><img alt="72 full E1 runs" src="https://img.shields.io/badge/E1%20runs-72%20full-0E7490?style=for-the-badge"></a>
-  <a href="https://github.com/enott2912-beep/seqrec-latent-dynamics"><img alt="Last commit" src="https://img.shields.io/github/last-commit/enott2912-beep/seqrec-latent-dynamics?style=for-the-badge&amp;logo=github"></a>
-</p>
-
-<p>
-  <a href="docs/benchmarks/final/README.md"><img alt="Yambda NDCG@10 0.02537 with Mamba4Rec" src="https://img.shields.io/badge/Yambda-Mamba4Rec%200.02537-E11D48?style=for-the-badge"></a>
-  <a href="docs/benchmarks/final/README.md"><img alt="RetailRocket NDCG@10 0.37665 with Mamba4Rec" src="https://img.shields.io/badge/RetailRocket-Mamba4Rec%200.37665-F59E0B?style=for-the-badge"></a>
-  <a href="docs/benchmarks/final/README.md"><img alt="MBD-mini NDCG@10 0.76368 with GRU4Rec" src="https://img.shields.io/badge/MBD--mini-GRU4Rec%200.76368-10B981?style=for-the-badge"></a>
 </p>
 
 </div>
 
-## PredictionSwitch benchmark (E7)
+## Final results (E8)
 
-PredictionSwitch reached test NDCG@10 of **0.03722 / 0.38614 / 0.75713** on Yambda, RetailRocket, and MBD-mini, respectively. [E7 report](docs/benchmarks/e7/README.md)
+Model fitting uses train events. Hyperparameters and checkpoints are selected by validation NDCG@10. The primary test score uses the first eligible test target for each user and five seeds per cell. A paired comparison on the same last target measures the effect of updating the input history.
+
+| Model | Yambda | RetailRocket | MBD-mini |
+|---|---:|---:|---:|
+| MostPop | 0.01109 | 0.01039 | 0.67231 |
+| Mamba4Rec | 0.03278 | 0.36946 | 0.75971 |
+| GRU4Rec | 0.01982 | 0.34803 | **0.76407** |
+| PredictionSwitch | 0.04991 | **0.37374** | 0.76123 |
+| PredictionSwitch without feedback | **0.05195** | 0.37291 | 0.75911 |
+
+Bold marks the highest mean in each column. The ablation leads on Yambda and GRU4Rec leads on MBD-mini. On RetailRocket the difference between full PredictionSwitch and Mamba4Rec has an interval that includes zero.
+
+- Updating the input history improved PredictionSwitch on the same last target in all three real datasets. Gains over MostPop were concentrated on repeat targets.
+- With matched settings, prediction-error feedback had a positive point estimate on MBD-mini and a negative one on Yambda. None of the eight differences reached the 0.05 threshold in the seed-level sign-flip sensitivity check with Holm correction.
+- PredictionSwitch beat popularity in the balanced strong-signal simulation. The difference interval included zero in the null case. Its strong-signal change detector scored below a random control with the same alert count.
+- Synthetic-to-real rank agreement was positive across all nine pairs in E8, with Kendall τ-b from 0.366 to 0.761 across nine shared models.
+- The final audit covers 300 main runs, 260 supplemental runs, 20 diagnostic runs and 40 matched ablation pairs. Neural confirmation runs met the validation stopping criterion before the epoch cap.
+
+[Final article in Russian](docs/article/statya_seqrec_final.docx) · [PDF](docs/article/statya_seqrec_final.pdf) · [Real-data benchmark](docs/benchmarks/e8/real.md) · [Synthetic controls and transfer](docs/benchmarks/e8/synthesis.md) · [Protocol and reproduction](docs/benchmarks/e8/README.md)
+
+The sections below describe the research setup and preliminary E1–E7 experiments with fixed histories and last test targets.
 
 ## Contents
 
-- [TL;DR](#tldr)
 - [Research question](#research-question)
 - [How the study is built](#how-the-study-is-built)
 - [Latent-state model](#latent-state-model)
 - [Experiments E1–E6](#experiments-e1e6)
-- [Results matrix](#results-matrix)
-- [What the experiments found](#what-the-experiments-found)
-- [Model selection guide](#model-selection-guide)
+- [Preliminary results matrix](#preliminary-results-matrix)
+- [Preliminary findings](#preliminary-findings)
+- [Model selection under the preliminary protocol](#model-selection-under-the-preliminary-protocol)
 - [Global temporal split](#global-temporal-split)
 - [Model zoo](#model-zoo)
 - [Synthetic data](#synthetic-data)
@@ -59,15 +63,6 @@ PredictionSwitch reached test NDCG@10 of **0.03722 / 0.38614 / 0.75713** on Yamb
 - [Limitations](#limitations)
 - [Documentation map](#documentation-map)
 - [License](#license)
-
-## TL;DR
-
-- **Popularity is a hard baseline on synthetic data.** MostPop leads by mean NDCG@10 on `easy` (**0.16888**), `normal` (**0.27722**) and `hard` (**0.49296**). SASRec trails by **0.0384** on `normal` and only **0.0014** on `hard`.
-- **Real domains reorder the models.** Mamba4Rec wins Yambda (**0.02537**; **+0.00813** over GRU4Rec, 95% CI **[+0.00498, +0.01124]**), posts the best RetailRocket mean (**0.37665**) with confidence intervals vs SASRec and GRU4Rec crossing zero, while GRU4Rec wins MBD-mini (**0.76368**; **+0.09868** over MostPop).
-- **State recovery is not the same as ranking quality.** On `normal`, a linear probe on SASRec reaches **0.804** ARI and HMM **0.798**. On `hard`, HMM reaches **0.144** while the probe collapses to **0.028**.
-- **Change detection only works where states are separable.** On `normal`, cosine distance between adjacent SASRec representations reaches **0.674** F1. On `hard`, it drops to **0.544**, below the random control at **0.604**.
-- **Ranks do not transfer from synthetic to real data.** Kendall τ-b between synthetic and real datasets spans **−0.488…0.000**; 4 of 9 confidence intervals lie entirely below zero. Validate the ranking model on the target domain.
-- **Most neural gains come from repeated targets.** Targets already present in the input history make up **20.3%** of Yambda, **45.9%** of RetailRocket and **95.1%** of MBD-mini evaluation targets.
 
 ## Research question
 
@@ -165,7 +160,7 @@ flowchart TD
 | [E5](docs/benchmarks/e5/README.md) | State recovery, change detection and indirect real-data signals | 16 dataset–seed combinations on frozen SASRec checkpoints |
 | [E6](docs/benchmarks/e6/README.md) | Rank transfer and comparison with Mamba4Rec | 45 dataset × model cells × 3 seeds, 15 dataset pairs, 18 new Mamba4Rec runs |
 
-## Results matrix
+## Preliminary results matrix
 
 Mean test NDCG@10 over seeds 42–44. Bold marks the best value within a dataset, including exact ties. A dash means no evaluation. Catalogues, events and repeat rates differ across datasets, so compare within columns.
 
@@ -183,7 +178,7 @@ Mean test NDCG@10 over seeds 42–44. Bold marks the best value within a dataset
 
 [Full E1–E6 report](docs/benchmarks/final/README.md) · [E1 report](docs/benchmarks/e1/README.md) · [E6 report](docs/benchmarks/e6/README.md)
 
-## What the experiments found
+## Preliminary findings
 
 ### E1 · Synthetic benchmark
 
@@ -244,7 +239,7 @@ On `normal`, the probe and HMM are close, and the cosine detector clearly beats 
 
 ![Kendall τ-b between dataset pairs](docs/benchmarks/e6/figures/rank-transfer.png)
 
-## Model selection guide
+## Model selection under the preliminary protocol
 
 ```mermaid
 flowchart TD
@@ -290,7 +285,7 @@ The split checks the invariants `max(train) + gap < min(val)` and `max(val) < mi
 
 | Family | Models | Role in the study |
 |---|---|---|
-| Popularity | MostPop, DecayPop | Strong non-personalized baselines; MostPop is best on all synthetic presets |
+| Popularity | MostPop, DecayPop | Strong non-personalized baselines; MostPop led in the preliminary fixed-history protocol |
 | Neighbourhood | ItemKNN, SessionKNN | Co-occurrence baselines; ItemKNN gives wide catalogue coverage |
 | Sequential | Markov | First-order transition baseline; strong on RetailRocket |
 | Latent-state | HMM | Discrete hidden-state recovery without true labels; Viterbi and filtering |
@@ -361,7 +356,7 @@ Detailed commands, configuration layout and artifact contracts are in the [engin
 
 ## Quality gates
 
-- **148 test functions** cover schema validation, preprocessing, splits, synthetic generation, ranking/state/change-point metrics, classical and neural models, search and efficiency.
+- **151 test functions** cover schema validation, preprocessing, splits, synthetic generation, ranking/state/change-point metrics, classical and neural models, search and efficiency.
 - `make test` runs the suite with pytest; `make lint` runs ruff and `black --check`.
 - Results are written per run as JSON with config, git commit, config hash, metrics and environment, plus one row per metric in `results/runs/runs.csv`.
 - The repository has no CI badge on purpose: badges reflect the measured study, not an unverified pipeline status.
